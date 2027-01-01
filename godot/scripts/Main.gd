@@ -43,6 +43,35 @@ const SCENE_GAIVOTA = preload("res://assets/gaivota.glb")
 const SCENE_CARANGUEJO = preload("res://assets/caranguejo.glb")
 const SCENE_ONDA = preload("res://assets/onda.glb")
 
+# v4 Brazilian Animals
+const SCENE_ONCA = preload("res://assets/onca.glb")
+const SCENE_ARARA = preload("res://assets/arara.glb")
+const SCENE_PREGUICA = preload("res://assets/preguica.glb")
+const SCENE_TAMANDUA = preload("res://assets/tamandua.glb")
+const SCENE_LOBO = preload("res://assets/lobo_guara.glb")
+
+# v4 Brazilian Fases, Decor & Obstacles
+const SCENE_PISTA_AMAZONIA = preload("res://assets/pista_amazonia.glb")
+const SCENE_PISTA_PANTANAL = preload("res://assets/pista_pantanal.glb")
+const SCENE_PISTA_CATARATAS = preload("res://assets/pista_cataratas.glb")
+const SCENE_PISTA_LENCOIS = preload("res://assets/pista_lencois.glb")
+const SCENE_PISTA_CARNAVAL = preload("res://assets/pista_carnaval.glb")
+
+const SCENE_ARVORE_AMAZONIA = preload("res://assets/arvore_amazonia.glb")
+const SCENE_SAMAMBAIA = preload("res://assets/samambaia.glb")
+const SCENE_TUIUIU = preload("res://assets/tuiuiu.glb")
+const SCENE_IPE = preload("res://assets/ipe_amarelo.glb")
+const SCENE_CACHOEIRA = preload("res://assets/cachoeira.glb")
+const SCENE_ARCO_IRIS = preload("res://assets/arco_iris.glb")
+const SCENE_DUNA = preload("res://assets/duna.glb")
+const SCENE_CRISTO = preload("res://assets/cristo.glb")
+const SCENE_PAO_ACUCAR = preload("res://assets/pao_acucar.glb")
+
+const SCENE_CIPO = preload("res://assets/cipo.glb")
+const SCENE_RAIZ = preload("res://assets/raiz.glb")
+const SCENE_JACARE = preload("res://assets/jacare.glb")
+const SCENE_CARRO_CARNAVAL = preload("res://assets/carro_carnaval.glb")
+
 # Custom v3 Shaders (WebGL2 / GL Compatibility)
 const SHADER_TOON_ANIMAL = preload("res://shaders/toon_animal.gdshader")
 const SHADER_FOLIAGE_WIND = preload("res://shaders/foliage_wind.gdshader")
@@ -110,6 +139,46 @@ var ANIMALS: Array[Dictionary] = [
 		"cost": 100,
 		"scene": SCENE_MICO,
 		"color": Color(0.98, 0.68, 0.12),
+	},
+	{
+		"id": "onca",
+		"name": "Onça-Pintada",
+		"desc": "Rainha veloz da Amazônia",
+		"cost": 140,
+		"scene": SCENE_ONCA,
+		"color": Color(0.90, 0.58, 0.14),
+	},
+	{
+		"id": "arara",
+		"name": "Arara-Azul",
+		"desc": "Azul vibrante do Pantanal",
+		"cost": 180,
+		"scene": SCENE_ARARA,
+		"color": Color(0.10, 0.36, 0.92),
+	},
+	{
+		"id": "preguica",
+		"name": "Bicho-Preguiça",
+		"desc": "Fofo, tranquilo e imparável",
+		"cost": 220,
+		"scene": SCENE_PREGUICA,
+		"color": Color(0.52, 0.46, 0.40),
+	},
+	{
+		"id": "tamandua",
+		"name": "Tamanduá-Bandeira",
+		"desc": "Cauda gigante e estilo único",
+		"cost": 260,
+		"scene": SCENE_TAMANDUA,
+		"color": Color(0.42, 0.32, 0.25),
+	},
+	{
+		"id": "lobo_guara",
+		"name": "Lobo-Guará",
+		"desc": "Pernas longas do Cerrado",
+		"cost": 300,
+		"scene": SCENE_LOBO,
+		"color": Color(0.86, 0.34, 0.08),
 	},
 ]
 
@@ -222,6 +291,121 @@ var LEVELS: Array[Dictionary] = [
 		"wet_road": 0.82,
 		"ocean": true,
 	},
+	{
+		"id": "amazonia",
+		"name": "Floresta Amazônica",
+		"goal": 1100.0,
+		"tile": SCENE_PISTA_AMAZONIA,
+		"decor": [SCENE_ARVORE_AMAZONIA, SCENE_SAMAMBAIA],
+		"sway": true,
+		"sky_top": Color(0.12, 0.46, 0.56),
+		"sky_hor": Color(0.54, 0.84, 0.72),
+		"gnd_bot": Color(0.06, 0.28, 0.14),
+		"fog": Color(0.50, 0.80, 0.68),
+		"sun_col": Color(0.98, 0.96, 0.78),
+		"sun_eng": 0.76,
+		"amb_col": Color(0.54, 0.78, 0.64),
+		"amb_eng": 0.30,
+		"exposure": 0.66,
+		"leaf_colors": [Color(0.14, 0.74, 0.24), Color(0.32, 0.84, 0.30), Color(0.96, 0.84, 0.24)],
+		"leaf_count": 32,
+		"obstacles": ["cipo", "raiz", "jacare", "lama", "tronco"],
+		"badge_col": Color(0.10, 0.54, 0.24),
+	},
+	{
+		"id": "pantanal",
+		"name": "Pantanal",
+		"goal": 1250.0,
+		"tile": SCENE_PISTA_PANTANAL,
+		"decor": [SCENE_IPE, SCENE_TUIUIU],
+		"sway": true,
+		"sky_top": Color(0.24, 0.56, 0.90),
+		"sky_hor": Color(0.88, 0.88, 0.74),
+		"gnd_bot": Color(0.12, 0.34, 0.26),
+		"fog": Color(0.76, 0.86, 0.78),
+		"sun_col": Color(1.0, 0.92, 0.72),
+		"sun_eng": 0.82,
+		"amb_col": Color(0.78, 0.86, 0.76),
+		"amb_eng": 0.28,
+		"exposure": 0.66,
+		"leaf_colors": [Color(1.0, 0.84, 0.10), Color(0.98, 0.92, 0.36), Color(0.26, 0.72, 0.28)],
+		"leaf_count": 26,
+		"obstacles": ["jacare", "tronco", "cipo", "lama", "pedra"],
+		"badge_col": Color(0.78, 0.62, 0.08),
+		"ocean": true,
+		"water_shallow": Color(0.14, 0.48, 0.42),
+		"water_deep": Color(0.05, 0.22, 0.24),
+	},
+	{
+		"id": "cataratas",
+		"name": "Cataratas do Iguaçu",
+		"goal": 1400.0,
+		"tile": SCENE_PISTA_CATARATAS,
+		"decor": [SCENE_CACHOEIRA, SCENE_ARVORE],
+		"sway": false,
+		"sky_top": Color(0.16, 0.58, 0.96),
+		"sky_hor": Color(0.76, 0.94, 1.0),
+		"gnd_bot": Color(0.08, 0.38, 0.56),
+		"fog": Color(0.72, 0.92, 0.98),
+		"sun_col": Color(1.0, 0.98, 0.90),
+		"sun_eng": 0.86,
+		"amb_col": Color(0.74, 0.90, 0.98),
+		"amb_eng": 0.32,
+		"exposure": 0.64,
+		"leaf_colors": [Color(0.96, 0.99, 1.0), Color(0.68, 0.94, 1.0), Color(0.32, 0.84, 0.42)],
+		"leaf_count": 30,
+		"obstacles": ["onda", "pedra", "cipo", "lama", "jacare"],
+		"badge_col": Color(0.08, 0.64, 0.78),
+		"wet_road": 0.85,
+		"ocean": true,
+		"rainbow": true,
+	},
+	{
+		"id": "lencois",
+		"name": "Lençóis Maranhenses",
+		"goal": 1550.0,
+		"tile": SCENE_PISTA_LENCOIS,
+		"decor": [SCENE_DUNA, SCENE_PALMEIRA],
+		"sway": false,
+		"sky_top": Color(0.10, 0.56, 0.96),
+		"sky_hor": Color(0.70, 0.92, 1.0),
+		"gnd_bot": Color(0.06, 0.46, 0.66),
+		"fog": Color(0.68, 0.90, 0.98),
+		"sun_col": Color(1.0, 0.98, 0.90),
+		"sun_eng": 0.66,
+		"amb_col": Color(0.76, 0.90, 0.98),
+		"amb_eng": 0.22,
+		"exposure": 0.52,
+		"leaf_colors": [Color(1.0, 0.96, 0.82), Color(0.36, 0.92, 0.98), Color(1.0, 0.84, 0.24)],
+		"leaf_count": 20,
+		"obstacles": ["coco", "caranguejo", "barreira", "onda", "lama"],
+		"badge_col": Color(0.12, 0.70, 0.82),
+		"ocean": true,
+		"water_shallow": Color(0.06, 0.80, 0.80),
+		"water_deep": Color(0.02, 0.42, 0.68),
+	},
+	{
+		"id": "carnaval",
+		"name": "Rio no Carnaval",
+		"goal": 1700.0,
+		"tile": SCENE_PISTA_CARNAVAL,
+		"decor": [SCENE_CRISTO, SCENE_PAO_ACUCAR],
+		"sway": false,
+		"sky_top": Color(0.18, 0.36, 0.82),
+		"sky_hor": Color(1.0, 0.66, 0.46),
+		"gnd_bot": Color(0.12, 0.28, 0.50),
+		"fog": Color(0.92, 0.70, 0.58),
+		"sun_col": Color(1.0, 0.90, 0.72),
+		"sun_eng": 0.84,
+		"amb_col": Color(0.86, 0.78, 0.82),
+		"amb_eng": 0.32,
+		"exposure": 0.66,
+		"leaf_colors": [Color(1.0, 0.20, 0.58), Color(1.0, 0.86, 0.10), Color(0.16, 0.88, 0.46), Color(0.18, 0.78, 1.0)],
+		"leaf_count": 42,
+		"obstacles": ["carro_carnaval", "barreira", "galho", "coco", "carrinho"],
+		"badge_col": Color(0.76, 0.18, 0.72),
+		"wet_road": 0.45,
+	},
 ]
 
 # ============================================================
@@ -230,9 +414,9 @@ var LEVELS: Array[Dictionary] = [
 var state: GameState = GameState.MENU
 var current_level_idx: int = 0
 var unlocked_level: int = 0
-var completed_levels: Array[bool] = [false, false, false, false, false]
+var completed_levels: Array[bool] = [false, false, false, false, false, false, false, false, false, false]
 var current_animal_idx: int = 0
-var unlocked_animals: Array[bool] = [true, false, false, false]
+var unlocked_animals: Array[bool] = [true, false, false, false, false, false, false, false, false]
 var total_coins: int = 0
 var best_score: int = 0
 var audio_enabled: bool = true
@@ -535,11 +719,22 @@ func _build_level_world(level_idx: int) -> void:
 		pm.subdivide_depth = 64
 		var omat := ShaderMaterial.new()
 		omat.shader = SHADER_OCEAN
+		if lv.has("water_shallow"):
+			omat.set_shader_parameter("shallow_color", lv.water_shallow)
+		if lv.has("water_deep"):
+			omat.set_shader_parameter("deep_color", lv.water_deep)
 		ocean_mesh = MeshInstance3D.new()
 		ocean_mesh.mesh = pm
 		ocean_mesh.material_override = omat
 		ocean_mesh.position = Vector3(0.0, -0.78, -42.0)
 		world_holder.add_child(ocean_mesh)
+
+		# Rainbow arches over Iguazu Falls!
+		if bool(lv.get("rainbow", false)):
+			for rz in [-26.0, -64.0]:
+				var rb: Node3D = SCENE_ARCO_IRIS.instantiate()
+				rb.position = Vector3(0.0, 1.2, rz)
+				world_holder.add_child(rb)
 
 		# Gliding coastal seagulls!
 		for _g in range(7):
@@ -570,7 +765,6 @@ func _build_level_world(level_idx: int) -> void:
 				x_off = rng.randf_range(6.6, 11.0) if pick_first else 4.35
 				prop.rotation.y = (0.0 if side < 0.0 else PI) if not pick_first else (PI * 0.5 * rng.randi_range(0, 3))
 			elif lv.id == "beiramar":
-				# Place fewer lighthouses & sailboats spaced nicely over the ocean
 				if i % 3 != 0:
 					prop.queue_free()
 					continue
@@ -585,6 +779,34 @@ func _build_level_world(level_idx: int) -> void:
 					y_pos = -0.82
 					prop.rotation.y = rng.randf_range(0.0, TAU)
 					is_boat = true
+			elif lv.id == "pantanal":
+				if i % 2 != 0:
+					prop.queue_free()
+					continue
+				x_off = rng.randf_range(5.8, 12.0) if pick_first else rng.randf_range(4.8, 9.0)
+				y_pos = -0.55 if not pick_first else -0.35
+				prop.rotation.y = rng.randf_range(0.0, TAU)
+			elif lv.id == "cataratas":
+				if i % 3 != 0:
+					prop.queue_free()
+					continue
+				x_off = rng.randf_range(9.0, 12.5) if pick_first else rng.randf_range(5.5, 8.5)
+				y_pos = -0.45
+				prop.rotation.y = 0.0 if pick_first else rng.randf_range(0.0, TAU)
+			elif lv.id == "lencois":
+				if i % 2 != 0:
+					prop.queue_free()
+					continue
+				x_off = rng.randf_range(8.5, 15.0) if pick_first else rng.randf_range(5.5, 9.5)
+				y_pos = -0.4
+				prop.rotation.y = rng.randf_range(0.0, TAU)
+			elif lv.id == "carnaval":
+				if i % 4 != 0:
+					prop.queue_free()
+					continue
+				x_off = rng.randf_range(10.5, 16.5)
+				y_pos = -0.3
+				prop.rotation.y = 0.0 if side < 0.0 else PI
 			else:
 				x_off = rng.randf_range(5.2, 11.2) if pick_first else rng.randf_range(4.4, 7.2)
 				prop.rotation.y = rng.randf_range(0.0, TAU)
@@ -892,7 +1114,7 @@ func _setup_ui() -> void:
 	tv.add_child(lbl_title)
 
 	var lbl_sub := Label.new()
-	lbl_sub.text = "Corrida da Capivara • Edição 3"
+	lbl_sub.text = "Corrida da Capivara • Expedição Brasil"
 	lbl_sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	lbl_sub.add_theme_font_size_override("font_size", 20)
 	lbl_sub.add_theme_color_override("font_color", Color(0.92, 0.97, 1.0))
@@ -981,8 +1203,9 @@ Teclado: Setas / WASD / Espaço"
 	lbl_animals_coins.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	lbl_animals_coins.add_theme_font_size_override("font_size", 20)
 	lbl_animals_coins.add_theme_color_override("font_color", Color(1.0, 0.88, 0.30))
-	animals_list_vbox.get_parent().add_child(lbl_animals_coins)
-	animals_list_vbox.get_parent().move_child(lbl_animals_coins, 1)
+	var a_outer := animals_list_vbox.get_parent().get_parent()
+	a_outer.add_child(lbl_animals_coins)
+	a_outer.move_child(lbl_animals_coins, 1)
 	ui_layer.add_child(animals_overlay)
 
 	# --- LEVEL COMPLETE OVERLAY ---
@@ -1183,9 +1406,15 @@ func _build_modal_shell(title_text: String, on_close: Callable) -> Control:
 	lbl.add_theme_color_override("font_color", Color(1.0, 0.86, 0.28))
 	outer.add_child(lbl)
 
+	var scroll := ScrollContainer.new()
+	scroll.custom_minimum_size = Vector2(430, 460)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	outer.add_child(scroll)
+
 	var content := VBoxContainer.new()
-	content.add_theme_constant_override("separation", 10)
-	outer.add_child(content)
+	content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	content.add_theme_constant_override("separation", 9)
+	scroll.add_child(content)
 
 	var btn_close := _make_button("VOLTAR", Color(0.28, 0.34, 0.46), Color(0.36, 0.44, 0.58), Vector2(200, 48), 20)
 	btn_close.pressed.connect(func():
@@ -1840,6 +2069,18 @@ func _spawn_obstacle(otype: String, lane: int, z_pos: float) -> void:
 		"onda":
 			node = SCENE_ONDA.instantiate()
 			half_w = 0.86; height = 0.88; half_d = 0.44
+		"cipo":
+			node = SCENE_CIPO.instantiate()
+			half_w = 0.92; height = 2.2; half_d = 0.40
+		"raiz":
+			node = SCENE_RAIZ.instantiate()
+			half_w = 0.78; height = 0.82; half_d = 0.44
+		"jacare":
+			node = SCENE_JACARE.instantiate()
+			half_w = 0.85; height = 0.65; half_d = 0.45
+		"carro_carnaval":
+			node = SCENE_CARRO_CARNAVAL.instantiate()
+			half_w = 0.78; height = 1.65; half_d = 0.50
 		_:
 			node = SCENE_BARREIRA.instantiate()
 
@@ -1895,8 +2136,11 @@ func _update_obstacles(step: float, dt: float, t_sec: float) -> void:
 			n.position.x = sin(t_sec * 2.55 + o.move_phase) * 2.35
 			n.rotation.z = sin(t_sec * 14.0 + o.move_phase) * 0.12
 		elif otype == "onda":
-			# Foamy wave surges & pulses!
 			n.scale.y = 1.0 + sin(t_sec * 6.0 + o.move_phase) * 0.10
+		elif otype == "jacare":
+			n.position.x = sin(t_sec * 1.9 + o.move_phase) * 2.35
+		elif otype == "carro_carnaval":
+			n.position.x = sin(t_sec * 1.65 + o.move_phase) * 2.40
 		elif otype == "coco":
 			# Rolls toward the player while spinning!
 			n.position.z += 5.8 * dt
@@ -1913,7 +2157,7 @@ func _update_obstacles(step: float, dt: float, t_sec: float) -> void:
 						_play_sfx(SFX_SPLASH)
 						_spawn_burst(player_root.position + Vector3(0, 0.25, 0), 8, mud_burst_mat)
 						_show_banner("LAMA! -VELOCIDADE", Color(0.95, 0.68, 0.35))
-				elif otype == "galho":
+				elif otype == "galho" or otype == "cipo":
 					if is_sliding and py < 0.25:
 						if not o.passed_slide:
 							o.passed_slide = true

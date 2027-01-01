@@ -1,12 +1,10 @@
-# CapiRun (Corrida da Capivara) — Edição 3
+# CapiRun (Corrida da Capivara) — Edição 4: Expedição Brasil
 
 Jogue direto no navegador, sem login:
 
 **https://kevenlimasilva68-coder.github.io/CapiRun/**
 
-Corrida 3D em Godot 4.3 com cinco fases, quatro animais, obstáculos, música e efeitos sonoros.
-
-A Edição 3 traz shaders toon, vento nas árvores, moedas brilhantes e pista molhada com reflexos.
+Corrida 3D em Godot 4.3 com dez fases, nove animais, obstáculos, música e efeitos sonoros.
 
 ## Fases
 
@@ -14,7 +12,12 @@ A Edição 3 traz shaders toon, vento nas árvores, moedas brilhantes e pista mo
 2. Floresta de Outono
 3. Praia Tropical
 4. Cidade à Noite
-5. Beira-Mar — oceano realista, farol, barcos e gaivotas
+5. Beira-Mar
+6. Floresta Amazônica
+7. Pantanal
+8. Cataratas do Iguaçu
+9. Lençóis Maranhenses
+10. Rio no Carnaval
 
 ## Animais
 
@@ -22,7 +25,12 @@ A Edição 3 traz shaders toon, vento nas árvores, moedas brilhantes e pista mo
 - Tucano
 - Tatu-Bola
 - Mico-Leão
+- Onça-Pintada
+- Arara-Azul
+- Bicho-Preguiça
+- Tamanduá-Bandeira
+- Lobo-Guará
 
-Desvie de barreiras, pedras, troncos, galhos baixos, poças de lama, carrinhos e cocos rolantes. Na Beira-Mar também aparecem a Onda na Pista e o Caranguejo. Colete moedas para desbloquear os outros animais.
+Desvie de barreiras, pedras, troncos, galhos baixos, poças de lama, carrinhos e cocos rolantes. Nas fases novas também aparecem Cipó Baixo, Raiz Gigante, Jacaré e Carro Alegórico. Colete moedas para desbloquear os outros animais.
 
 O código-fonte do projeto Godot está em [`godot/`](godot/). Os arquivos na raiz deste repositório são a exportação web (HTML5) publicada no GitHub Pages.
