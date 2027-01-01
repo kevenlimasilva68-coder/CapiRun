@@ -1,71 +1,263 @@
 extends Node3D
 
-# Preloaded Blender glTF assets
+# ============================================================
+# PRELOADED BLENDER 3D ASSETS
+# ============================================================
 const SCENE_CAPIVARA = preload("res://assets/capivara.glb")
+const SCENE_TUCANO = preload("res://assets/tucano.glb")
+const SCENE_TATU = preload("res://assets/tatu.glb")
+const SCENE_MICO = preload("res://assets/mico.glb")
+
 const SCENE_MOEDA = preload("res://assets/moeda.glb")
+const SCENE_FOLHA = preload("res://assets/folha.glb")
+const SCENE_NUVEM = preload("res://assets/nuvem.glb")
+
+# Obstacles (7 total)
 const SCENE_BARREIRA = preload("res://assets/barreira.glb")
 const SCENE_PEDRA = preload("res://assets/pedra.glb")
 const SCENE_TRONCO = preload("res://assets/tronco.glb")
-const SCENE_PISTA = preload("res://assets/pista.glb")
+const SCENE_GALHO = preload("res://assets/galho_baixo.glb")
+const SCENE_CARRINHO = preload("res://assets/carrinho.glb")
+const SCENE_LAMA = preload("res://assets/poca_lama.glb")
+const SCENE_COCO = preload("res://assets/coco_rolante.glb")
+
+# Themed Ground Tiles (4 Fases)
+const SCENE_PISTA_PARQUE = preload("res://assets/pista_parque.glb")
+const SCENE_PISTA_OUTONO = preload("res://assets/pista_outono.glb")
+const SCENE_PISTA_PRAIA = preload("res://assets/pista_praia.glb")
+const SCENE_PISTA_CIDADE = preload("res://assets/pista_cidade.glb")
+
+# Themed Decor
 const SCENE_ARVORE = preload("res://assets/arvore.glb")
 const SCENE_ARBUSTO = preload("res://assets/arbusto.glb")
-const SCENE_NUVEM = preload("res://assets/nuvem.glb")
+const SCENE_ARVORE_OUTONO = preload("res://assets/arvore_outono.glb")
+const SCENE_ARBUSTO_OUTONO = preload("res://assets/arbusto_outono.glb")
+const SCENE_PALMEIRA = preload("res://assets/palmeira.glb")
+const SCENE_GUARDA_SOL = preload("res://assets/guarda_sol.glb")
+const SCENE_PREDIO = preload("res://assets/predio.glb")
+const SCENE_POSTE = preload("res://assets/poste.glb")
 
-# Constants
+# Procedural Audio
+const SFX_COIN = preload("res://audio/coin.wav")
+const SFX_JUMP = preload("res://audio/jump.wav")
+const SFX_SLIDE = preload("res://audio/slide.wav")
+const SFX_SPLASH = preload("res://audio/splash.wav")
+const SFX_HIT = preload("res://audio/hit.wav")
+const SFX_WIN = preload("res://audio/win.wav")
+const SFX_BUTTON = preload("res://audio/button.wav")
+const BGM_STREAM = preload("res://audio/bgm.wav")
+
+# ============================================================
+# CONSTANTS & CONFIG
+# ============================================================
 const LANE_X := [-2.2, 0.0, 2.2]
 const TILE_LENGTH := 10.0
 const NUM_TILES := 11
 const BASE_SPEED := 13.0
-const MAX_SPEED := 26.0
-const SPEED_ACCEL := 0.22
-const JUMP_VELOCITY := 12.2
-const GRAVITY := 33.0
-const FAST_DROP_SPEED := -22.0
-const SAVE_PATH := "user://capirun_save.cfg"
+const MAX_SPEED := 26.5
+const SPEED_ACCEL := 0.20
+const JUMP_VELOCITY := 12.6
+const GRAVITY := 34.0
+const FAST_DROP_SPEED := -24.0
+const SLIDE_DURATION := 0.68
+const SAVE_PATH := "user://capirun_v2_save.cfg"
 
-enum GameState { MENU, PLAYING, GAME_OVER }
+enum GameState { MENU, PLAYING, LEVEL_COMPLETE, GAME_OVER }
 
+var ANIMALS: Array[Dictionary] = [
+	{
+		"id": "capivara",
+		"name": "Capivara",
+		"desc": "Clássica com mexerica!",
+		"cost": 0,
+		"scene": SCENE_CAPIVARA,
+		"color": Color(0.68, 0.44, 0.24),
+	},
+	{
+		"id": "tucano",
+		"name": "Tucano",
+		"desc": "Asas rápidas e bico estiloso",
+		"cost": 30,
+		"scene": SCENE_TUCANO,
+		"color": Color(0.95, 0.48, 0.08),
+	},
+	{
+		"id": "tatu",
+		"name": "Tatu-Bola",
+		"desc": "Casco blindado e veloz",
+		"cost": 60,
+		"scene": SCENE_TATU,
+		"color": Color(0.62, 0.48, 0.34),
+	},
+	{
+		"id": "mico",
+		"name": "Mico-Leão",
+		"desc": "Ágil, dourado e saltitante",
+		"cost": 100,
+		"scene": SCENE_MICO,
+		"color": Color(0.98, 0.68, 0.12),
+	},
+]
+
+var LEVELS: Array[Dictionary] = [
+	{
+		"id": "parque",
+		"name": "Parque Ensolarado",
+		"goal": 350.0,
+		"tile": SCENE_PISTA_PARQUE,
+		"decor": [SCENE_ARVORE, SCENE_ARBUSTO],
+		"sway": true,
+		"sky_top": Color(0.20, 0.56, 0.94),
+		"sky_hor": Color(0.66, 0.88, 0.99),
+		"gnd_bot": Color(0.20, 0.54, 0.22),
+		"fog": Color(0.64, 0.86, 0.98),
+		"sun_col": Color(1.0, 0.96, 0.86),
+		"sun_eng": 0.78,
+		"amb_col": Color(0.76, 0.86, 0.96),
+		"amb_eng": 0.25,
+		"exposure": 0.66,
+		"leaf_colors": [Color(0.24, 0.76, 0.24), Color(0.45, 0.84, 0.28), Color(0.86, 0.88, 0.25)],
+		"leaf_count": 22,
+		"obstacles": ["barreira", "pedra", "tronco", "galho", "lama", "carrinho"],
+		"badge_col": Color(0.18, 0.68, 0.32),
+	},
+	{
+		"id": "outono",
+		"name": "Floresta de Outono",
+		"goal": 500.0,
+		"tile": SCENE_PISTA_OUTONO,
+		"decor": [SCENE_ARVORE_OUTONO, SCENE_ARBUSTO_OUTONO],
+		"sway": true,
+		"sky_top": Color(0.46, 0.34, 0.58),
+		"sky_hor": Color(0.98, 0.66, 0.40),
+		"gnd_bot": Color(0.50, 0.24, 0.10),
+		"fog": Color(0.95, 0.68, 0.46),
+		"sun_col": Color(1.0, 0.78, 0.48),
+		"sun_eng": 0.85,
+		"amb_col": Color(0.96, 0.74, 0.56),
+		"amb_eng": 0.28,
+		"exposure": 0.68,
+		"leaf_colors": [Color(0.96, 0.40, 0.08), Color(0.98, 0.68, 0.10), Color(0.84, 0.18, 0.10)],
+		"leaf_count": 38,
+		"obstacles": ["tronco", "galho", "pedra", "lama", "barreira", "coco"],
+		"badge_col": Color(0.86, 0.40, 0.12),
+	},
+	{
+		"id": "praia",
+		"name": "Praia Tropical",
+		"goal": 650.0,
+		"tile": SCENE_PISTA_PRAIA,
+		"decor": [SCENE_PALMEIRA, SCENE_GUARDA_SOL],
+		"sway": true,
+		"sky_top": Color(0.10, 0.64, 0.96),
+		"sky_hor": Color(0.64, 0.94, 1.0),
+		"gnd_bot": Color(0.12, 0.62, 0.80),
+		"fog": Color(0.62, 0.92, 0.98),
+		"sun_col": Color(1.0, 0.98, 0.88),
+		"sun_eng": 0.66,
+		"amb_col": Color(0.72, 0.88, 0.96),
+		"amb_eng": 0.22,
+		"exposure": 0.52,
+		"leaf_colors": [Color(0.20, 0.78, 0.34), Color(1.0, 0.44, 0.58), Color(1.0, 0.84, 0.20)],
+		"leaf_count": 20,
+		"obstacles": ["coco", "barreira", "galho", "lama", "carrinho", "pedra"],
+		"badge_col": Color(0.08, 0.62, 0.82),
+	},
+	{
+		"id": "cidade",
+		"name": "Cidade à Noite",
+		"goal": 800.0,
+		"tile": SCENE_PISTA_CIDADE,
+		"decor": [SCENE_PREDIO, SCENE_POSTE],
+		"sway": false,
+		"sky_top": Color(0.06, 0.10, 0.24),
+		"sky_hor": Color(0.20, 0.26, 0.48),
+		"gnd_bot": Color(0.08, 0.10, 0.18),
+		"fog": Color(0.16, 0.22, 0.40),
+		"sun_col": Color(0.82, 0.88, 1.0),
+		"sun_eng": 0.90,
+		"amb_col": Color(0.45, 0.54, 0.80),
+		"amb_eng": 0.52,
+		"exposure": 0.92,
+		"leaf_colors": [Color(1.0, 0.90, 0.30), Color(0.32, 0.92, 1.0), Color(1.0, 0.48, 0.86)],
+		"leaf_count": 24,
+		"obstacles": ["carrinho", "barreira", "galho", "lama", "pedra", "coco"],
+		"badge_col": Color(0.34, 0.28, 0.78),
+	},
+]
+
+# ============================================================
+# GAME STATE & PERSISTENCE
+# ============================================================
 var state: GameState = GameState.MENU
+var current_level_idx: int = 0
+var unlocked_level: int = 0
+var completed_levels: Array[bool] = [false, false, false, false]
+var current_animal_idx: int = 0
+var unlocked_animals: Array[bool] = [true, false, false, false]
+var total_coins: int = 0
+var best_score: int = 0
+var audio_enabled: bool = true
+
+# Run state
 var current_lane: int = 1
 var speed: float = BASE_SPEED
 var distance: float = 0.0
-var coins: int = 0
+var run_coins: int = 0
 var score: int = 0
-var best_score: int = 0
 var is_new_record: bool = false
+var endless_after_goal: bool = false
 
-# Player physics
+# Player physics & animation
 var player_root: Node3D
 var player_visual: Node3D
 var player_anim: AnimationPlayer
+var current_anim_name: String = ""
 var player_y: float = 0.0
 var player_vy: float = 0.0
 var is_grounded: bool = true
+var is_sliding: bool = false
+var slide_timer: float = 0.0
+var queued_slide: bool = false
+var slow_timer: float = 0.0
 var squash_scale: Vector3 = Vector3.ONE
-var hit_flash_time: float = 0.0
+var step_leaf_timer: float = 0.0
 
-# Camera
+# Scene nodes
+var world_env: WorldEnvironment
+var sun_light: DirectionalLight3D
 var camera: Camera3D
 var cam_base_pos := Vector3(0.0, 4.15, 6.2)
 var cam_shake: float = 0.0
 
-# World pools
+# World containers & pools
+var world_holder: Node3D
 var tiles: Array[Node3D] = []
-var scenery: Array[Node3D] = []
+var scenery: Array[Dictionary] = [] # {node, base_rot_y, phase, sway}
 var clouds: Array[Node3D] = []
-var obstacles: Array[Dictionary] = [] # {node, lane, half_w, height, half_d}
-var active_coins: Array[Dictionary] = [] # {node, base_y, phase}
-var burst_particles: Array[Dictionary] = [] # {node, vel, life, max_life}
+var ambient_leaves: Array[Dictionary] = [] # {node, phase, drift_x, fall_spd, rot_spd}
+var obstacles: Array[Dictionary] = [] # {node, type, lane, half_w, height, half_d, move_phase, hit_mud, passed_slide}
+var active_coins: Array[Dictionary] = []
+var burst_particles: Array[Dictionary] = []
 
-var spawn_timer: float = 0.0
-var next_spawn_dist: float = 20.0
+var next_spawn_dist: float = 18.0
 var rng := RandomNumberGenerator.new()
 
-# Touch / Swipe tracking
+# Audio players
+var bgm_player: AudioStreamPlayer
+var sfx_players: Array[AudioStreamPlayer] = []
+var sfx_idx: int = 0
+
+# Touch / Swipe
 var touch_active: bool = false
 var touch_start: Vector2 = Vector2.ZERO
 var swipe_consumed: bool = false
-const SWIPE_THRESHOLD := 34.0
+const SWIPE_THRESHOLD := 32.0
+
+# Particle resources
+var coin_burst_mesh: BoxMesh
+var coin_burst_mat: StandardMaterial3D
+var mud_burst_mat: StandardMaterial3D
 
 # UI Nodes
 var ui_layer: CanvasLayer
@@ -73,79 +265,156 @@ var hud_panel: Control
 var lbl_score: Label
 var lbl_coins: Label
 var lbl_hud_best: Label
+var lbl_fase_prog: Label
+var prog_bar: ProgressBar
+var lbl_banner: Label
+var banner_timer: float = 0.0
+
 var menu_overlay: Control
-var lbl_menu_best: Label
-var btn_start: Button
+var lbl_menu_info: Label
+var lbl_menu_coins: Label
+var btn_sound: Button
+
+var levels_overlay: Control
+var levels_list_vbox: VBoxContainer
+
+var animals_overlay: Control
+var animals_list_vbox: VBoxContainer
+var lbl_animals_coins: Label
+
+var win_overlay: Control
+var lbl_win_title: Label
+var lbl_win_stats: Label
+var btn_next_level: Button
+
 var gameover_overlay: Control
 var lbl_go_score: Label
 var lbl_go_coins: Label
 var lbl_go_best: Label
 var lbl_new_record: Label
-var btn_restart: Button
-
-# Particle mesh/material cache
-var coin_burst_mesh: BoxMesh
-var coin_burst_mat: StandardMaterial3D
 
 
 func _ready() -> void:
 	rng.randomize()
-	_load_best_score()
+	_load_save()
+	_check_web_preview_params()
+	_setup_audio()
 	_setup_environment()
 	_setup_camera()
-	_setup_world()
-	_setup_player()
+	world_holder = Node3D.new()
+	add_child(world_holder)
 	_setup_particle_resources()
+	_build_level_world(current_level_idx)
+	_setup_player()
 	_setup_ui()
 	_enter_menu()
 
 
-func _load_best_score() -> void:
+func _check_web_preview_params() -> void:
+	if OS.has_feature("web"):
+		var q_fase = JavaScriptBridge.eval("new URLSearchParams(window.location.search).get('fase')")
+		if q_fase != null and str(q_fase).is_valid_int():
+			var idx := clampi(int(str(q_fase)), 0, LEVELS.size() - 1)
+			current_level_idx = idx
+			unlocked_level = maxi(unlocked_level, idx)
+		var q_animal = JavaScriptBridge.eval("new URLSearchParams(window.location.search).get('animal')")
+		if q_animal != null and str(q_animal).is_valid_int():
+			var aidx := clampi(int(str(q_animal)), 0, ANIMALS.size() - 1)
+			current_animal_idx = aidx
+			unlocked_animals[aidx] = true
+
+
+func _load_save() -> void:
 	var cfg := ConfigFile.new()
 	if cfg.load(SAVE_PATH) == OK:
 		best_score = int(cfg.get_value("stats", "best_score", 0))
+		total_coins = int(cfg.get_value("stats", "total_coins", 0))
+		unlocked_level = clampi(int(cfg.get_value("progress", "unlocked_level", 0)), 0, LEVELS.size() - 1)
+		current_level_idx = clampi(int(cfg.get_value("progress", "current_level", 0)), 0, unlocked_level)
+		current_animal_idx = clampi(int(cfg.get_value("progress", "current_animal", 0)), 0, ANIMALS.size() - 1)
+		audio_enabled = bool(cfg.get_value("settings", "audio_enabled", true))
+		for i in range(LEVELS.size()):
+			completed_levels[i] = bool(cfg.get_value("progress", "completed_%d" % i, false))
+		for i in range(ANIMALS.size()):
+			unlocked_animals[i] = bool(cfg.get_value("animals", "unlocked_%d" % i, i == 0))
+		if not unlocked_animals[current_animal_idx]:
+			current_animal_idx = 0
 
 
-func _save_best_score() -> void:
+func _save_data() -> void:
 	var cfg := ConfigFile.new()
 	cfg.set_value("stats", "best_score", best_score)
+	cfg.set_value("stats", "total_coins", total_coins)
+	cfg.set_value("progress", "unlocked_level", unlocked_level)
+	cfg.set_value("progress", "current_level", current_level_idx)
+	cfg.set_value("progress", "current_animal", current_animal_idx)
+	cfg.set_value("settings", "audio_enabled", audio_enabled)
+	for i in range(LEVELS.size()):
+		cfg.set_value("progress", "completed_%d" % i, completed_levels[i])
+	for i in range(ANIMALS.size()):
+		cfg.set_value("animals", "unlocked_%d" % i, unlocked_animals[i])
 	cfg.save(SAVE_PATH)
 
 
+func _setup_audio() -> void:
+	bgm_player = AudioStreamPlayer.new()
+	var bgm_copy := BGM_STREAM.duplicate()
+	if bgm_copy is AudioStreamWAV:
+		bgm_copy.loop_mode = AudioStreamWAV.LOOP_FORWARD
+		bgm_copy.loop_begin = 0
+		bgm_copy.loop_end = int(bgm_copy.get_length() * bgm_copy.mix_rate)
+	bgm_player.stream = bgm_copy
+	bgm_player.volume_db = -14.0
+	add_child(bgm_player)
+
+	for _i in range(5):
+		var sp := AudioStreamPlayer.new()
+		sp.volume_db = -4.0
+		add_child(sp)
+		sfx_players.append(sp)
+
+
+func _play_sfx(stream: AudioStream, pitch: float = 1.0) -> void:
+	if not audio_enabled:
+		return
+	var p := sfx_players[sfx_idx]
+	sfx_idx = (sfx_idx + 1) % sfx_players.size()
+	p.stream = stream
+	p.pitch_scale = pitch
+	p.play()
+
+
+func _ensure_bgm() -> void:
+	if audio_enabled:
+		if not bgm_player.playing:
+			bgm_player.play()
+	else:
+		if bgm_player.playing:
+			bgm_player.stop()
+
+
 func _setup_environment() -> void:
+	world_env = WorldEnvironment.new()
 	var env := Environment.new()
 	var sky := Sky.new()
-	var sky_mat := ProceduralSkyMaterial.new()
-	sky_mat.sky_top_color = Color(0.22, 0.58, 0.95)
-	sky_mat.sky_horizon_color = Color(0.68, 0.88, 0.99)
-	sky_mat.ground_bottom_color = Color(0.22, 0.55, 0.22)
-	sky_mat.ground_horizon_color = Color(0.55, 0.82, 0.65)
-	sky.sky_material = sky_mat
+	sky.sky_material = ProceduralSkyMaterial.new()
 	env.background_mode = Environment.BG_SKY
 	env.sky = sky
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color(0.76, 0.86, 0.96)
-	env.ambient_light_energy = 0.24
 	env.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-	env.tonemap_exposure = 0.62
 	env.fog_enabled = true
 	env.fog_mode = Environment.FOG_MODE_DEPTH
-	env.fog_depth_begin = 42.0
+	env.fog_depth_begin = 40.0
 	env.fog_depth_end = 96.0
-	env.fog_light_color = Color(0.64, 0.86, 0.98)
+	world_env.environment = env
+	add_child(world_env)
 
-	var we := WorldEnvironment.new()
-	we.environment = env
-	add_child(we)
-
-	var sun := DirectionalLight3D.new()
-	sun.light_color = Color(1.0, 0.96, 0.86)
-	sun.light_energy = 0.78
-	sun.shadow_enabled = true
-	sun.shadow_bias = 0.04
-	sun.rotation_degrees = Vector3(-48.0, 32.0, 0.0)
-	add_child(sun)
+	sun_light = DirectionalLight3D.new()
+	sun_light.shadow_enabled = true
+	sun_light.shadow_bias = 0.04
+	sun_light.rotation_degrees = Vector3(-48.0, 32.0, 0.0)
+	add_child(sun_light)
 
 
 func _setup_camera() -> void:
@@ -158,61 +427,147 @@ func _setup_camera() -> void:
 	camera.look_at(Vector3(0.0, 1.0, -7.5), Vector3.UP)
 
 
-func _setup_world() -> void:
-	# 11 seamless road tiles from Z = +15 to Z = -85
+func _setup_particle_resources() -> void:
+	coin_burst_mesh = BoxMesh.new()
+	coin_burst_mesh.size = Vector3(0.18, 0.18, 0.18)
+	coin_burst_mat = StandardMaterial3D.new()
+	coin_burst_mat.albedo_color = Color(1.0, 0.86, 0.18)
+	coin_burst_mat.emission_enabled = true
+	coin_burst_mat.emission = Color(1.0, 0.78, 0.10)
+	coin_burst_mat.emission_energy_multiplier = 1.4
+
+	mud_burst_mat = StandardMaterial3D.new()
+	mud_burst_mat.albedo_color = Color(0.38, 0.24, 0.12)
+
+
+func _build_level_world(level_idx: int) -> void:
+	# Clear existing world props
+	for child in world_holder.get_children():
+		child.queue_free()
+	tiles.clear()
+	scenery.clear()
+	clouds.clear()
+	ambient_leaves.clear()
+
+	var lv: Dictionary = LEVELS[level_idx]
+
+	# Apply theme sky, fog, lighting
+	var env := world_env.environment
+	var sky_mat := env.sky.sky_material as ProceduralSkyMaterial
+	sky_mat.sky_top_color = lv.sky_top
+	sky_mat.sky_horizon_color = lv.sky_hor
+	sky_mat.ground_bottom_color = lv.gnd_bot
+	sky_mat.ground_horizon_color = lv.fog
+	env.fog_light_color = lv.fog
+	env.ambient_light_color = lv.amb_col
+	env.ambient_light_energy = lv.amb_eng
+	env.tonemap_exposure = lv.exposure
+	sun_light.light_color = lv.sun_col
+	sun_light.light_energy = lv.sun_eng
+
+	# 11 seamless road tiles
+	var tile_scene: PackedScene = lv.tile
 	for i in range(NUM_TILES):
-		var tile: Node3D = SCENE_PISTA.instantiate()
+		var tile: Node3D = tile_scene.instantiate()
 		tile.position = Vector3(0.0, 0.0, 15.0 - i * TILE_LENGTH)
-		_warm_road_materials(tile)
-		add_child(tile)
+		world_holder.add_child(tile)
 		tiles.append(tile)
 
-	# Side trees and bushes
+	# Side decor
+	var decor_scenes: Array = lv.decor
+	var do_sway: bool = lv.sway
 	for i in range(28):
 		var z_pos := 12.0 - i * 3.6
 		for side in [-1.0, 1.0]:
-			var is_tree := rng.randf() < 0.65
-			var prop: Node3D = (SCENE_ARVORE if is_tree else SCENE_ARBUSTO).instantiate()
-			var x_off := rng.randf_range(5.2, 11.5) if is_tree else rng.randf_range(4.3, 7.0)
-			prop.position = Vector3(side * x_off, 0.0, z_pos + rng.randf_range(-1.0, 1.0))
-			prop.rotation.y = rng.randf_range(0.0, TAU)
-			var sc := rng.randf_range(0.85, 1.3)
-			prop.scale = Vector3.ONE * sc
-			add_child(prop)
-			scenery.append(prop)
+			var pick_first := rng.randf() < 0.62
+			var sc_scene: PackedScene = decor_scenes[0] if pick_first else decor_scenes[1]
+			var prop: Node3D = sc_scene.instantiate()
+			var x_off: float
+			if lv.id == "cidade":
+				x_off = rng.randf_range(6.6, 11.0) if pick_first else 4.35
+				prop.rotation.y = (0.0 if side < 0.0 else PI) if not pick_first else (PI * 0.5 * rng.randi_range(0, 3))
+			else:
+				x_off = rng.randf_range(5.2, 11.2) if pick_first else rng.randf_range(4.4, 7.2)
+				prop.rotation.y = rng.randf_range(0.0, TAU)
+			prop.position = Vector3(side * x_off, 0.0, z_pos + rng.randf_range(-0.9, 0.9))
+			var sc := rng.randf_range(0.88, 1.28)
+			if lv.id == "cidade" and pick_first:
+				prop.scale = Vector3(sc, rng.randf_range(0.75, 1.45), sc)
+			else:
+				prop.scale = Vector3.ONE * sc
+			world_holder.add_child(prop)
+			scenery.append({
+				"node": prop,
+				"phase": rng.randf_range(0.0, TAU),
+				"sway": do_sway,
+			})
 
-	# Fluffy clouds in the sky
-	for i in range(10):
+	# Clouds
+	for _i in range(9):
 		var cl: Node3D = SCENE_NUVEM.instantiate()
 		cl.position = Vector3(
-			rng.randf_range(-20.0, 20.0),
-			rng.randf_range(9.5, 16.0),
+			rng.randf_range(-19.0, 19.0),
+			rng.randf_range(9.5, 16.5),
 			rng.randf_range(-85.0, 0.0)
 		)
-		var sc := rng.randf_range(1.2, 2.4)
-		cl.scale = Vector3.ONE * sc
-		add_child(cl)
+		cl.scale = Vector3.ONE * rng.randf_range(1.2, 2.3)
+		world_holder.add_child(cl)
 		clouds.append(cl)
+
+	# Ambient falling/swirling leaves (or night fireflies)
+	var leaf_cols: Array = lv.leaf_colors
+	var leaf_n: int = lv.leaf_count
+	for _i in range(leaf_n):
+		var lf: Node3D = SCENE_FOLHA.instantiate()
+		var col: Color = leaf_cols[rng.randi_range(0, leaf_cols.size() - 1)]
+		_tint_leaf(lf, col, lv.id == "cidade")
+		lf.position = Vector3(
+			rng.randf_range(-8.5, 8.5),
+			rng.randf_range(0.6, 8.5),
+			rng.randf_range(-42.0, 5.0)
+		)
+		lf.scale = Vector3.ONE * rng.randf_range(0.75, 1.35)
+		world_holder.add_child(lf)
+		ambient_leaves.append({
+			"node": lf,
+			"phase": rng.randf_range(0.0, TAU),
+			"drift_x": rng.randf_range(-1.4, 1.4),
+			"fall_spd": rng.randf_range(0.9, 2.2),
+			"rot_spd": Vector3(rng.randf_range(-3.0, 3.0), rng.randf_range(-3.0, 3.0), rng.randf_range(-3.0, 3.0)),
+		})
+
+
+func _tint_leaf(node: Node, col: Color, glow: bool) -> void:
+	if node is MeshInstance3D:
+		var mat := StandardMaterial3D.new()
+		mat.albedo_color = col
+		mat.roughness = 0.72
+		if glow:
+			mat.emission_enabled = true
+			mat.emission = col
+			mat.emission_energy_multiplier = 1.6
+		node.material_override = mat
+	for child in node.get_children():
+		_tint_leaf(child, col, glow)
 
 
 func _setup_player() -> void:
-	player_root = Node3D.new()
-	player_root.position = Vector3(0.0, 0.0, 0.0)
-	add_child(player_root)
+	if not is_instance_valid(player_root):
+		player_root = Node3D.new()
+		add_child(player_root)
+	_swap_player_animal(current_animal_idx)
 
-	player_visual = SCENE_CAPIVARA.instantiate()
+
+func _swap_player_animal(animal_idx: int) -> void:
+	if is_instance_valid(player_visual):
+		player_visual.queue_free()
+	var a_scene: PackedScene = ANIMALS[animal_idx].scene
+	player_visual = a_scene.instantiate()
 	player_visual.scale = Vector3.ONE * 1.05
 	player_root.add_child(player_visual)
-
 	player_anim = _find_animation_player(player_visual)
-	if player_anim:
-		var anim_list := player_anim.get_animation_list()
-		if anim_list.size() > 0:
-			var anim_name := anim_list[0]
-			var anim := player_anim.get_animation(anim_name)
-			if anim:
-				anim.loop_mode = Animation.LOOP_LINEAR
-			player_anim.play(anim_name)
+	current_anim_name = ""
+	_play_anim("Idle", true, 1.0)
 
 
 func _find_animation_player(node: Node) -> AnimationPlayer:
@@ -225,16 +580,33 @@ func _find_animation_player(node: Node) -> AnimationPlayer:
 	return null
 
 
-func _setup_particle_resources() -> void:
-	coin_burst_mesh = BoxMesh.new()
-	coin_burst_mesh.size = Vector3(0.18, 0.18, 0.18)
-	coin_burst_mat = StandardMaterial3D.new()
-	coin_burst_mat.albedo_color = Color(1.0, 0.86, 0.18)
-	coin_burst_mat.emission_enabled = true
-	coin_burst_mat.emission = Color(1.0, 0.78, 0.1)
-	coin_burst_mat.emission_energy_multiplier = 1.4
+func _play_anim(anim_name: String, loop: bool = true, speed_sc: float = 1.0) -> void:
+	if not is_instance_valid(player_anim):
+		return
+	var target := anim_name
+	if not player_anim.has_animation(target):
+		# Fallback to first matching substring or first animation
+		for a in player_anim.get_animation_list():
+			if anim_name.to_lower() in a.to_lower():
+				target = a
+				break
+		if not player_anim.has_animation(target):
+			var all_a := player_anim.get_animation_list()
+			if all_a.size() == 0:
+				return
+			target = all_a[0]
+	var anim_res := player_anim.get_animation(target)
+	if anim_res:
+		anim_res.loop_mode = Animation.LOOP_LINEAR if loop else Animation.LOOP_NONE
+	if current_anim_name != target:
+		current_anim_name = target
+		player_anim.play(target, 0.12)
+	player_anim.speed_scale = speed_sc
 
 
+# ============================================================
+# UI CONSTRUCTION (PORTUGUESE, MOBILE-FIRST PORTRAIT)
+# ============================================================
 func _make_panel_style(bg: Color, radius: int = 20, border: Color = Color(1, 1, 1, 0.25), border_w: int = 2) -> StyleBoxFlat:
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = bg
@@ -253,7 +625,7 @@ func _make_panel_style(bg: Color, radius: int = 20, border: Color = Color(1, 1, 
 	return sb
 
 
-func _make_button(text: String, bg: Color, hover_bg: Color, min_size := Vector2(280, 68), font_size := 28) -> Button:
+func _make_button(text: String, bg: Color, hover_bg: Color, min_size := Vector2(220, 60), font_size := 24) -> Button:
 	var btn := Button.new()
 	btn.text = text
 	btn.custom_minimum_size = min_size
@@ -261,9 +633,9 @@ func _make_button(text: String, bg: Color, hover_bg: Color, min_size := Vector2(
 	btn.add_theme_color_override("font_color", Color.WHITE)
 	btn.add_theme_color_override("font_hover_color", Color.WHITE)
 	btn.add_theme_color_override("font_pressed_color", Color(0.95, 0.95, 0.95))
-	btn.add_theme_stylebox_override("normal", _make_panel_style(bg, 34, Color(1, 1, 1, 0.45), 3))
-	btn.add_theme_stylebox_override("hover", _make_panel_style(hover_bg, 34, Color(1, 1, 1, 0.7), 3))
-	btn.add_theme_stylebox_override("pressed", _make_panel_style(bg.darkened(0.15), 34, Color(1, 1, 1, 0.5), 3))
+	btn.add_theme_stylebox_override("normal", _make_panel_style(bg, 28, Color(1, 1, 1, 0.45), 3))
+	btn.add_theme_stylebox_override("hover", _make_panel_style(hover_bg, 28, Color(1, 1, 1, 0.7), 3))
+	btn.add_theme_stylebox_override("pressed", _make_panel_style(bg.darkened(0.15), 28, Color(1, 1, 1, 0.5), 3))
 	btn.focus_mode = Control.FOCUS_NONE
 	return btn
 
@@ -272,221 +644,316 @@ func _setup_ui() -> void:
 	ui_layer = CanvasLayer.new()
 	add_child(ui_layer)
 
-	# --- HUD (Playing) ---
+	# --- HUD ---
 	hud_panel = Control.new()
 	hud_panel.set_anchors_preset(Control.PRESET_FULL_RECT)
 	hud_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ui_layer.add_child(hud_panel)
 
+	var hud_vbox := VBoxContainer.new()
+	hud_vbox.set_anchors_preset(Control.PRESET_TOP_WIDE)
+	hud_vbox.offset_left = 16
+	hud_vbox.offset_right = -16
+	hud_vbox.offset_top = 16
+	hud_vbox.offset_bottom = 148
+	hud_vbox.add_theme_constant_override("separation", 8)
+	hud_vbox.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud_panel.add_child(hud_vbox)
+
 	var top_bar := HBoxContainer.new()
-	top_bar.set_anchors_preset(Control.PRESET_TOP_WIDE)
-	top_bar.offset_left = 18
-	top_bar.offset_right = -18
-	top_bar.offset_top = 20
-	top_bar.offset_bottom = 104
-	top_bar.add_theme_constant_override("separation", 12)
+	top_bar.add_theme_constant_override("separation", 10)
 	top_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	hud_panel.add_child(top_bar)
+	hud_vbox.add_child(top_bar)
 
 	# Score pill
-	var score_box := PanelContainer.new()
-	score_box.add_theme_stylebox_override("panel", _make_panel_style(Color(0.08, 0.14, 0.22, 0.78), 18))
-	score_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	top_bar.add_child(score_box)
-	var sv := VBoxContainer.new()
-	sv.alignment = BoxContainer.ALIGNMENT_CENTER
-	var s_margin := MarginContainer.new()
-	s_margin.add_theme_constant_override("margin_left", 14)
-	s_margin.add_theme_constant_override("margin_right", 14)
-	s_margin.add_theme_constant_override("margin_top", 6)
-	s_margin.add_theme_constant_override("margin_bottom", 6)
-	score_box.add_child(s_margin)
-	s_margin.add_child(sv)
-
-	var lbl_s_title := Label.new()
-	lbl_s_title.text = "PONTOS"
-	lbl_s_title.add_theme_font_size_override("font_size", 14)
-	lbl_s_title.add_theme_color_override("font_color", Color(0.75, 0.90, 1.0))
-	sv.add_child(lbl_s_title)
-
-	lbl_score = Label.new()
-	lbl_score.text = "0"
-	lbl_score.add_theme_font_size_override("font_size", 32)
-	lbl_score.add_theme_color_override("font_color", Color.WHITE)
-	sv.add_child(lbl_score)
+	var score_box := _make_stat_pill("PONTOS", "0", Color(0.08, 0.14, 0.22, 0.80), Color(0.75, 0.90, 1.0), Color.WHITE)
+	score_box.box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	lbl_score = score_box.val
+	top_bar.add_child(score_box.box)
 
 	# Coins pill
-	var coin_box := PanelContainer.new()
-	coin_box.add_theme_stylebox_override("panel", _make_panel_style(Color(0.28, 0.19, 0.04, 0.82), 18, Color(1.0, 0.82, 0.2, 0.65), 2))
-	top_bar.add_child(coin_box)
-	var c_margin := MarginContainer.new()
-	c_margin.add_theme_constant_override("margin_left", 16)
-	c_margin.add_theme_constant_override("margin_right", 16)
-	c_margin.add_theme_constant_override("margin_top", 6)
-	c_margin.add_theme_constant_override("margin_bottom", 6)
-	coin_box.add_child(c_margin)
-	var cv := VBoxContainer.new()
-	cv.alignment = BoxContainer.ALIGNMENT_CENTER
-	c_margin.add_child(cv)
-
-	var lbl_c_title := Label.new()
-	lbl_c_title.text = "MOEDAS"
-	lbl_c_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	lbl_c_title.add_theme_font_size_override("font_size", 14)
-	lbl_c_title.add_theme_color_override("font_color", Color(1.0, 0.88, 0.45))
-	cv.add_child(lbl_c_title)
-
-	lbl_coins = Label.new()
-	lbl_coins.text = "0"
-	lbl_coins.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	lbl_coins.add_theme_font_size_override("font_size", 32)
-	lbl_coins.add_theme_color_override("font_color", Color(1.0, 0.92, 0.35))
-	cv.add_child(lbl_coins)
+	var coin_box := _make_stat_pill("MOEDAS", "0", Color(0.28, 0.19, 0.04, 0.84), Color(1.0, 0.88, 0.45), Color(1.0, 0.92, 0.35), Color(1.0, 0.82, 0.2, 0.65))
+	lbl_coins = coin_box.val
+	top_bar.add_child(coin_box.box)
 
 	# Best pill
-	var best_box := PanelContainer.new()
-	best_box.add_theme_stylebox_override("panel", _make_panel_style(Color(0.08, 0.14, 0.22, 0.72), 18))
-	top_bar.add_child(best_box)
-	var b_margin := MarginContainer.new()
-	b_margin.add_theme_constant_override("margin_left", 14)
-	b_margin.add_theme_constant_override("margin_right", 14)
-	b_margin.add_theme_constant_override("margin_top", 6)
-	b_margin.add_theme_constant_override("margin_bottom", 6)
-	best_box.add_child(b_margin)
-	var bv := VBoxContainer.new()
-	bv.alignment = BoxContainer.ALIGNMENT_CENTER
-	b_margin.add_child(bv)
+	var best_box := _make_stat_pill("RECORDE", str(best_score), Color(0.08, 0.14, 0.22, 0.76), Color(0.75, 0.95, 0.78), Color(0.85, 1.0, 0.85))
+	lbl_hud_best = best_box.val
+	top_bar.add_child(best_box.box)
 
-	var lbl_b_title := Label.new()
-	lbl_b_title.text = "RECORDE"
-	lbl_b_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	lbl_b_title.add_theme_font_size_override("font_size", 14)
-	lbl_b_title.add_theme_color_override("font_color", Color(0.75, 0.95, 0.78))
-	bv.add_child(lbl_b_title)
+	# Phase progress pill
+	var prog_panel := PanelContainer.new()
+	prog_panel.add_theme_stylebox_override("panel", _make_panel_style(Color(0.07, 0.12, 0.20, 0.74), 14, Color(1, 1, 1, 0.22), 1))
+	hud_vbox.add_child(prog_panel)
+	var pm := MarginContainer.new()
+	pm.add_theme_constant_override("margin_left", 12)
+	pm.add_theme_constant_override("margin_right", 12)
+	pm.add_theme_constant_override("margin_top", 6)
+	pm.add_theme_constant_override("margin_bottom", 6)
+	prog_panel.add_child(pm)
+	var pv := VBoxContainer.new()
+	pv.add_theme_constant_override("separation", 4)
+	pm.add_child(pv)
 
-	lbl_hud_best = Label.new()
-	lbl_hud_best.text = str(best_score)
-	lbl_hud_best.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	lbl_hud_best.add_theme_font_size_override("font_size", 28)
-	lbl_hud_best.add_theme_color_override("font_color", Color(0.85, 1.0, 0.85))
-	bv.add_child(lbl_hud_best)
+	lbl_fase_prog = Label.new()
+	lbl_fase_prog.text = "Fase 1: Parque Ensolarado — 0m / 350m"
+	lbl_fase_prog.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	lbl_fase_prog.add_theme_font_size_override("font_size", 15)
+	lbl_fase_prog.add_theme_color_override("font_color", Color(0.95, 0.98, 1.0))
+	pv.add_child(lbl_fase_prog)
 
-	# --- START MENU OVERLAY ---
+	prog_bar = ProgressBar.new()
+	prog_bar.custom_minimum_size = Vector2(0, 12)
+	prog_bar.show_percentage = false
+	var pb_bg := StyleBoxFlat.new()
+	pb_bg.bg_color = Color(0.15, 0.20, 0.28, 0.9)
+	pb_bg.corner_radius_top_left = 6
+	pb_bg.corner_radius_top_right = 6
+	pb_bg.corner_radius_bottom_left = 6
+	pb_bg.corner_radius_bottom_right = 6
+	var pb_fill := StyleBoxFlat.new()
+	pb_fill.bg_color = Color(0.24, 0.84, 0.44)
+	pb_fill.corner_radius_top_left = 6
+	pb_fill.corner_radius_top_right = 6
+	pb_fill.corner_radius_bottom_left = 6
+	pb_fill.corner_radius_bottom_right = 6
+	prog_bar.add_theme_stylebox_override("background", pb_bg)
+	prog_bar.add_theme_stylebox_override("fill", pb_fill)
+	pv.add_child(prog_bar)
+
+	# Floating feedback banner (Mud / Slide bonus)
+	lbl_banner = Label.new()
+	lbl_banner.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	lbl_banner.offset_top = 170
+	lbl_banner.offset_left = -200
+	lbl_banner.offset_right = 200
+	lbl_banner.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	lbl_banner.add_theme_font_size_override("font_size", 28)
+	lbl_banner.add_theme_color_override("font_color", Color(1.0, 0.90, 0.22))
+	lbl_banner.add_theme_color_override("font_outline_color", Color(0.12, 0.08, 0.04))
+	lbl_banner.add_theme_constant_override("outline_size", 6)
+	lbl_banner.visible = false
+	hud_panel.add_child(lbl_banner)
+
+	# --- START MENU ---
 	menu_overlay = Control.new()
 	menu_overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
 	ui_layer.add_child(menu_overlay)
 
-	var menu_vbox := VBoxContainer.new()
-	menu_vbox.set_anchors_preset(Control.PRESET_FULL_RECT)
-	menu_vbox.offset_left = 30
-	menu_vbox.offset_right = -30
-	menu_vbox.offset_top = 48
-	menu_vbox.offset_bottom = -42
-	menu_vbox.alignment = BoxContainer.ALIGNMENT_BEGIN
-	menu_vbox.add_theme_constant_override("separation", 18)
-	menu_overlay.add_child(menu_vbox)
+	var mv := VBoxContainer.new()
+	mv.set_anchors_preset(Control.PRESET_FULL_RECT)
+	mv.offset_left = 24
+	mv.offset_right = -24
+	mv.offset_top = 34
+	mv.offset_bottom = -28
+	mv.alignment = BoxContainer.ALIGNMENT_BEGIN
+	mv.add_theme_constant_override("separation", 14)
+	menu_overlay.add_child(mv)
 
-	# Title Banner Card
+	# Title card
 	var title_card := PanelContainer.new()
-	title_card.add_theme_stylebox_override("panel", _make_panel_style(Color(0.09, 0.16, 0.26, 0.82), 28, Color(1.0, 0.78, 0.22, 0.85), 3))
-	menu_vbox.add_child(title_card)
+	title_card.add_theme_stylebox_override("panel", _make_panel_style(Color(0.08, 0.15, 0.26, 0.86), 26, Color(1.0, 0.80, 0.24, 0.88), 3))
+	mv.add_child(title_card)
 	var tm := MarginContainer.new()
-	tm.add_theme_constant_override("margin_left", 24)
-	tm.add_theme_constant_override("margin_right", 24)
-	tm.add_theme_constant_override("margin_top", 24)
-	tm.add_theme_constant_override("margin_bottom", 24)
+	tm.add_theme_constant_override("margin_left", 20)
+	tm.add_theme_constant_override("margin_right", 20)
+	tm.add_theme_constant_override("margin_top", 18)
+	tm.add_theme_constant_override("margin_bottom", 18)
 	title_card.add_child(tm)
 	var tv := VBoxContainer.new()
 	tv.alignment = BoxContainer.ALIGNMENT_CENTER
-	tv.add_theme_constant_override("separation", 6)
+	tv.add_theme_constant_override("separation", 4)
 	tm.add_child(tv)
 
 	var lbl_title := Label.new()
 	lbl_title.text = "CapiRun"
 	lbl_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	lbl_title.add_theme_font_size_override("font_size", 62)
+	lbl_title.add_theme_font_size_override("font_size", 58)
 	lbl_title.add_theme_color_override("font_color", Color(1.0, 0.84, 0.24))
-	lbl_title.add_theme_color_override("font_outline_color", Color(0.28, 0.14, 0.04))
+	lbl_title.add_theme_color_override("font_outline_color", Color(0.26, 0.12, 0.04))
 	lbl_title.add_theme_constant_override("outline_size", 8)
 	tv.add_child(lbl_title)
 
 	var lbl_sub := Label.new()
-	lbl_sub.text = "Corrida da Capivara"
+	lbl_sub.text = "Corrida da Capivara • Edição 2"
 	lbl_sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	lbl_sub.add_theme_font_size_override("font_size", 24)
+	lbl_sub.add_theme_font_size_override("font_size", 20)
 	lbl_sub.add_theme_color_override("font_color", Color(0.92, 0.97, 1.0))
 	tv.add_child(lbl_sub)
 
-	lbl_menu_best = Label.new()
-	lbl_menu_best.text = ""
-	lbl_menu_best.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	lbl_menu_best.add_theme_font_size_override("font_size", 20)
-	lbl_menu_best.add_theme_color_override("font_color", Color(0.65, 1.0, 0.72))
-	tv.add_child(lbl_menu_best)
+	lbl_menu_info = Label.new()
+	lbl_menu_info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	lbl_menu_info.add_theme_font_size_override("font_size", 17)
+	lbl_menu_info.add_theme_color_override("font_color", Color(0.66, 1.0, 0.74))
+	tv.add_child(lbl_menu_info)
 
-	var spacer := Control.new()
-	spacer.custom_minimum_size = Vector2(0, 36)
-	menu_vbox.add_child(spacer)
+	lbl_menu_coins = Label.new()
+	lbl_menu_coins.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	lbl_menu_coins.add_theme_font_size_override("font_size", 17)
+	lbl_menu_coins.add_theme_color_override("font_color", Color(1.0, 0.88, 0.34))
+	tv.add_child(lbl_menu_coins)
 
-	var btn_center := CenterContainer.new()
-	menu_vbox.add_child(btn_center)
-	btn_start = _make_button("TOQUE PARA JOGAR", Color(0.16, 0.72, 0.34), Color(0.20, 0.82, 0.40), Vector2(340, 74), 26)
-	btn_start.pressed.connect(_start_game)
-	btn_center.add_child(btn_start)
+	# Play button
+	var play_c := CenterContainer.new()
+	mv.add_child(play_c)
+	var btn_play := _make_button("TOQUE PARA JOGAR", Color(0.16, 0.72, 0.34), Color(0.20, 0.82, 0.40), Vector2(340, 68), 25)
+	btn_play.pressed.connect(func():
+		_play_sfx(SFX_BUTTON)
+		_start_game()
+	)
+	play_c.add_child(btn_play)
 
-	var hint_panel := PanelContainer.new()
-	hint_panel.add_theme_stylebox_override("panel", _make_panel_style(Color(0.06, 0.10, 0.16, 0.68), 16, Color(1, 1, 1, 0.18), 1))
-	menu_vbox.add_child(hint_panel)
+	# Fases + Animais + Sound row
+	var sub_row := HBoxContainer.new()
+	sub_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	sub_row.add_theme_constant_override("separation", 10)
+	mv.add_child(sub_row)
+
+	var btn_fases := _make_button("FASES", Color(0.16, 0.50, 0.86), Color(0.22, 0.60, 0.96), Vector2(150, 54), 20)
+	btn_fases.pressed.connect(func():
+		_play_sfx(SFX_BUTTON)
+		_open_levels_modal()
+	)
+	sub_row.add_child(btn_fases)
+
+	var btn_animais := _make_button("ANIMAIS", Color(0.88, 0.46, 0.12), Color(0.98, 0.56, 0.18), Vector2(150, 54), 20)
+	btn_animais.pressed.connect(func():
+		_play_sfx(SFX_BUTTON)
+		_open_animals_modal()
+	)
+	sub_row.add_child(btn_animais)
+
+	btn_sound = _make_button("SOM: ON", Color(0.24, 0.30, 0.42), Color(0.32, 0.38, 0.52), Vector2(118, 54), 17)
+	btn_sound.pressed.connect(func():
+		audio_enabled = not audio_enabled
+		_save_data()
+		_update_menu_labels()
+		_ensure_bgm()
+		if audio_enabled:
+			_play_sfx(SFX_BUTTON)
+	)
+	sub_row.add_child(btn_sound)
+
+	# Controls hint
+	var hint_p := PanelContainer.new()
+	hint_p.add_theme_stylebox_override("panel", _make_panel_style(Color(0.06, 0.10, 0.16, 0.66), 14, Color(1, 1, 1, 0.18), 1))
+	mv.add_child(hint_p)
 	var hm := MarginContainer.new()
-	hm.add_theme_constant_override("margin_left", 14)
-	hm.add_theme_constant_override("margin_right", 14)
-	hm.add_theme_constant_override("margin_top", 10)
-	hm.add_theme_constant_override("margin_bottom", 10)
-	hint_panel.add_child(hm)
+	hm.add_theme_constant_override("margin_left", 12)
+	hm.add_theme_constant_override("margin_right", 12)
+	hm.add_theme_constant_override("margin_top", 8)
+	hm.add_theme_constant_override("margin_bottom", 8)
+	hint_p.add_child(hm)
 	var lbl_hint := Label.new()
-	lbl_hint.text = "Deslize para mudar de faixa ou pular
+	lbl_hint.text = "Deslize: Lados (faixa) • Cima (pular) • Baixo (deslizar)
 Teclado: Setas / WASD / Espaço"
 	lbl_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	lbl_hint.add_theme_font_size_override("font_size", 16)
+	lbl_hint.add_theme_font_size_override("font_size", 14)
 	lbl_hint.add_theme_color_override("font_color", Color(0.92, 0.96, 1.0))
 	hm.add_child(lbl_hint)
+
+	# --- LEVEL SELECT MODAL ---
+	levels_overlay = _build_modal_shell("ESCOLHER FASE", func(): levels_overlay.visible = false)
+	levels_list_vbox = levels_overlay.get_meta("content_vbox")
+	ui_layer.add_child(levels_overlay)
+
+	# --- ANIMAL SELECT MODAL ---
+	animals_overlay = _build_modal_shell("ESCOLHER ANIMAL", func(): animals_overlay.visible = false)
+	animals_list_vbox = animals_overlay.get_meta("content_vbox")
+	lbl_animals_coins = Label.new()
+	lbl_animals_coins.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	lbl_animals_coins.add_theme_font_size_override("font_size", 20)
+	lbl_animals_coins.add_theme_color_override("font_color", Color(1.0, 0.88, 0.30))
+	animals_list_vbox.get_parent().add_child(lbl_animals_coins)
+	animals_list_vbox.get_parent().move_child(lbl_animals_coins, 1)
+	ui_layer.add_child(animals_overlay)
+
+	# --- LEVEL COMPLETE OVERLAY ---
+	win_overlay = Control.new()
+	win_overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
+	win_overlay.visible = false
+	ui_layer.add_child(win_overlay)
+	var w_dim := ColorRect.new()
+	w_dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	w_dim.color = Color(0.04, 0.12, 0.08, 0.48)
+	win_overlay.add_child(w_dim)
+	var w_center := CenterContainer.new()
+	w_center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	win_overlay.add_child(w_center)
+	var w_card := PanelContainer.new()
+	w_card.custom_minimum_size = Vector2(410, 0)
+	w_card.add_theme_stylebox_override("panel", _make_panel_style(Color(0.08, 0.18, 0.16, 0.94), 28, Color(0.32, 0.95, 0.56, 0.9), 3))
+	w_center.add_child(w_card)
+	var wm := MarginContainer.new()
+	wm.add_theme_constant_override("margin_left", 24)
+	wm.add_theme_constant_override("margin_right", 24)
+	wm.add_theme_constant_override("margin_top", 26)
+	wm.add_theme_constant_override("margin_bottom", 26)
+	w_card.add_child(wm)
+	var wv := VBoxContainer.new()
+	wv.alignment = BoxContainer.ALIGNMENT_CENTER
+	wv.add_theme_constant_override("separation", 14)
+	wm.add_child(wv)
+
+	lbl_win_title = Label.new()
+	lbl_win_title.text = "FASE CONCLUÍDA!"
+	lbl_win_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	lbl_win_title.add_theme_font_size_override("font_size", 36)
+	lbl_win_title.add_theme_color_override("font_color", Color(1.0, 0.88, 0.24))
+	wv.add_child(lbl_win_title)
+
+	lbl_win_stats = Label.new()
+	lbl_win_stats.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	lbl_win_stats.add_theme_font_size_override("font_size", 22)
+	lbl_win_stats.add_theme_color_override("font_color", Color.WHITE)
+	wv.add_child(lbl_win_stats)
+
+	btn_next_level = _make_button("PRÓXIMA FASE", Color(0.16, 0.74, 0.36), Color(0.22, 0.84, 0.44), Vector2(310, 64), 24)
+	btn_next_level.pressed.connect(_on_next_level_pressed)
+	var wn_c := CenterContainer.new()
+	wn_c.add_child(btn_next_level)
+	wv.add_child(wn_c)
+
+	var btn_win_menu := _make_button("MENU PRINCIPAL", Color(0.24, 0.34, 0.48), Color(0.32, 0.44, 0.58), Vector2(260, 52), 20)
+	btn_win_menu.pressed.connect(func():
+		_play_sfx(SFX_BUTTON)
+		_enter_menu()
+	)
+	var wm_c := CenterContainer.new()
+	wm_c.add_child(btn_win_menu)
+	wv.add_child(wm_c)
 
 	# --- GAME OVER OVERLAY ---
 	gameover_overlay = Control.new()
 	gameover_overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
 	gameover_overlay.visible = false
 	ui_layer.add_child(gameover_overlay)
-
 	var dim := ColorRect.new()
 	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
-	dim.color = Color(0.04, 0.08, 0.14, 0.52)
+	dim.color = Color(0.04, 0.08, 0.14, 0.54)
 	gameover_overlay.add_child(dim)
-
 	var go_center := CenterContainer.new()
 	go_center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	gameover_overlay.add_child(go_center)
-
 	var go_card := PanelContainer.new()
 	go_card.custom_minimum_size = Vector2(400, 0)
 	go_card.add_theme_stylebox_override("panel", _make_panel_style(Color(0.09, 0.15, 0.24, 0.94), 28, Color(1.0, 0.42, 0.36, 0.85), 3))
 	go_center.add_child(go_card)
-
 	var gm := MarginContainer.new()
-	gm.add_theme_constant_override("margin_left", 28)
-	gm.add_theme_constant_override("margin_right", 28)
-	gm.add_theme_constant_override("margin_top", 28)
-	gm.add_theme_constant_override("margin_bottom", 28)
+	gm.add_theme_constant_override("margin_left", 26)
+	gm.add_theme_constant_override("margin_right", 26)
+	gm.add_theme_constant_override("margin_top", 26)
+	gm.add_theme_constant_override("margin_bottom", 26)
 	go_card.add_child(gm)
-
 	var gv := VBoxContainer.new()
 	gv.alignment = BoxContainer.ALIGNMENT_CENTER
-	gv.add_theme_constant_override("separation", 14)
+	gv.add_theme_constant_override("separation", 12)
 	gm.add_child(gv)
 
 	var lbl_go := Label.new()
 	lbl_go.text = "Fim de jogo!"
 	lbl_go.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	lbl_go.add_theme_font_size_override("font_size", 46)
+	lbl_go.add_theme_font_size_override("font_size", 44)
 	lbl_go.add_theme_color_override("font_color", Color(1.0, 0.44, 0.38))
 	gv.add_child(lbl_go)
 
@@ -499,100 +966,395 @@ Teclado: Setas / WASD / Espaço"
 	gv.add_child(lbl_new_record)
 
 	lbl_go_score = Label.new()
-	lbl_go_score.text = "Pontos: 0"
 	lbl_go_score.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	lbl_go_score.add_theme_font_size_override("font_size", 30)
+	lbl_go_score.add_theme_font_size_override("font_size", 28)
 	lbl_go_score.add_theme_color_override("font_color", Color.WHITE)
 	gv.add_child(lbl_go_score)
 
 	lbl_go_coins = Label.new()
-	lbl_go_coins.text = "Moedas: 0"
 	lbl_go_coins.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	lbl_go_coins.add_theme_font_size_override("font_size", 24)
+	lbl_go_coins.add_theme_font_size_override("font_size", 22)
 	lbl_go_coins.add_theme_color_override("font_color", Color(1.0, 0.88, 0.32))
 	gv.add_child(lbl_go_coins)
 
 	lbl_go_best = Label.new()
-	lbl_go_best.text = "Recorde: 0"
 	lbl_go_best.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	lbl_go_best.add_theme_font_size_override("font_size", 24)
+	lbl_go_best.add_theme_font_size_override("font_size", 22)
 	lbl_go_best.add_theme_color_override("font_color", Color(0.68, 1.0, 0.74))
 	gv.add_child(lbl_go_best)
 
-	var go_sp := Control.new()
-	go_sp.custom_minimum_size = Vector2(0, 8)
-	gv.add_child(go_sp)
+	var btn_restart := _make_button("JOGAR DE NOVO", Color(0.95, 0.48, 0.12), Color(1.0, 0.58, 0.18), Vector2(300, 62), 24)
+	btn_restart.pressed.connect(func():
+		_play_sfx(SFX_BUTTON)
+		_start_game()
+	)
+	var gr_c := CenterContainer.new()
+	gr_c.add_child(btn_restart)
+	gv.add_child(gr_c)
 
-	var go_btn_c := CenterContainer.new()
-	gv.add_child(go_btn_c)
-	btn_restart = _make_button("JOGAR DE NOVO", Color(0.95, 0.48, 0.12), Color(1.0, 0.58, 0.18), Vector2(310, 68), 26)
-	btn_restart.pressed.connect(_start_game)
-	go_btn_c.add_child(btn_restart)
+	var btn_go_menu := _make_button("MENU PRINCIPAL", Color(0.24, 0.34, 0.48), Color(0.32, 0.44, 0.58), Vector2(250, 50), 19)
+	btn_go_menu.pressed.connect(func():
+		_play_sfx(SFX_BUTTON)
+		_enter_menu()
+	)
+	var gm_c := CenterContainer.new()
+	gm_c.add_child(btn_go_menu)
+	gv.add_child(gm_c)
 
 
+func _make_stat_pill(title: String, initial: String, bg: Color, title_col: Color, val_col: Color, border_col := Color(1, 1, 1, 0.25)) -> Dictionary:
+	var box := PanelContainer.new()
+	box.add_theme_stylebox_override("panel", _make_panel_style(bg, 16, border_col, 2))
+	var m := MarginContainer.new()
+	m.add_theme_constant_override("margin_left", 12)
+	m.add_theme_constant_override("margin_right", 12)
+	m.add_theme_constant_override("margin_top", 5)
+	m.add_theme_constant_override("margin_bottom", 5)
+	box.add_child(m)
+	var v := VBoxContainer.new()
+	v.alignment = BoxContainer.ALIGNMENT_CENTER
+	m.add_child(v)
+	var lt := Label.new()
+	lt.text = title
+	lt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	lt.add_theme_font_size_override("font_size", 13)
+	lt.add_theme_color_override("font_color", title_col)
+	v.add_child(lt)
+	var lv := Label.new()
+	lv.text = initial
+	lv.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	lv.add_theme_font_size_override("font_size", 28)
+	lv.add_theme_color_override("font_color", val_col)
+	v.add_child(lv)
+	return {"box": box, "val": lv}
+
+
+func _build_modal_shell(title_text: String, on_close: Callable) -> Control:
+	var root := Control.new()
+	root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	root.visible = false
+
+	var dim := ColorRect.new()
+	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	dim.color = Color(0.03, 0.06, 0.12, 0.65)
+	root.add_child(dim)
+
+	var center := CenterContainer.new()
+	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	root.add_child(center)
+
+	var card := PanelContainer.new()
+	card.custom_minimum_size = Vector2(460, 0)
+	card.add_theme_stylebox_override("panel", _make_panel_style(Color(0.08, 0.14, 0.24, 0.96), 26, Color(1.0, 0.84, 0.30, 0.75), 3))
+	center.add_child(card)
+
+	var m := MarginContainer.new()
+	m.add_theme_constant_override("margin_left", 20)
+	m.add_theme_constant_override("margin_right", 20)
+	m.add_theme_constant_override("margin_top", 20)
+	m.add_theme_constant_override("margin_bottom", 20)
+	card.add_child(m)
+
+	var outer := VBoxContainer.new()
+	outer.add_theme_constant_override("separation", 12)
+	m.add_child(outer)
+
+	var lbl := Label.new()
+	lbl.text = title_text
+	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	lbl.add_theme_font_size_override("font_size", 30)
+	lbl.add_theme_color_override("font_color", Color(1.0, 0.86, 0.28))
+	outer.add_child(lbl)
+
+	var content := VBoxContainer.new()
+	content.add_theme_constant_override("separation", 10)
+	outer.add_child(content)
+
+	var btn_close := _make_button("VOLTAR", Color(0.28, 0.34, 0.46), Color(0.36, 0.44, 0.58), Vector2(200, 48), 20)
+	btn_close.pressed.connect(func():
+		_play_sfx(SFX_BUTTON)
+		on_close.call()
+	)
+	var bc := CenterContainer.new()
+	bc.add_child(btn_close)
+	outer.add_child(bc)
+
+	root.set_meta("content_vbox", content)
+	return root
+
+
+func _open_levels_modal() -> void:
+	for c in levels_list_vbox.get_children():
+		c.queue_free()
+	for i in range(LEVELS.size()):
+		var lv: Dictionary = LEVELS[i]
+		var is_unlocked := i <= unlocked_level
+		var is_done: bool = completed_levels[i]
+		var is_selected := i == current_level_idx
+
+		var row := PanelContainer.new()
+		var bg: Color = lv.badge_col.darkened(0.35) if is_unlocked else Color(0.14, 0.16, 0.20, 0.90)
+		var border := Color(1.0, 0.88, 0.28) if is_selected else Color(1, 1, 1, 0.22)
+		row.add_theme_stylebox_override("panel", _make_panel_style(bg, 16, border, 3 if is_selected else 1))
+		levels_list_vbox.add_child(row)
+
+		var rm := MarginContainer.new()
+		rm.add_theme_constant_override("margin_left", 14)
+		rm.add_theme_constant_override("margin_right", 14)
+		rm.add_theme_constant_override("margin_top", 10)
+		rm.add_theme_constant_override("margin_bottom", 10)
+		row.add_child(rm)
+
+		var hb := HBoxContainer.new()
+		hb.add_theme_constant_override("separation", 10)
+		rm.add_child(hb)
+
+		var info := VBoxContainer.new()
+		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		hb.add_child(info)
+
+		var t := Label.new()
+		t.text = "Fase %d: %s" % [i + 1, lv.name]
+		t.add_theme_font_size_override("font_size", 19)
+		t.add_theme_color_override("font_color", Color.WHITE if is_unlocked else Color(0.6, 0.65, 0.72))
+		info.add_child(t)
+
+		var sub := Label.new()
+		var status_str := "Concluída!" if is_done else ("Meta: %dm" % int(lv.goal) if is_unlocked else "Complete a Fase %d" % i)
+		sub.text = status_str
+		sub.add_theme_font_size_override("font_size", 14)
+		sub.add_theme_color_override("font_color", Color(0.75, 1.0, 0.78) if is_done else Color(0.85, 0.90, 0.96))
+		info.add_child(sub)
+
+		var btn_txt := "SELECIONADA" if is_selected else ("ESCOLHER" if is_unlocked else "BLOQUEADA")
+		var btn_col: Color = Color(0.16, 0.72, 0.34) if is_selected else (lv.badge_col if is_unlocked else Color(0.28, 0.30, 0.35))
+		var b: Button = _make_button(btn_txt, btn_col, btn_col.lightened(0.12), Vector2(140, 44), 15)
+		b.disabled = not is_unlocked
+		var idx_cap := i
+		b.pressed.connect(func():
+			_play_sfx(SFX_BUTTON)
+			current_level_idx = idx_cap
+			_save_data()
+			_build_level_world(current_level_idx)
+			_update_menu_labels()
+			levels_overlay.visible = false
+		)
+		hb.add_child(b)
+
+	levels_overlay.visible = true
+
+
+func _open_animals_modal() -> void:
+	lbl_animals_coins.text = "Suas moedas: %d" % total_coins
+	for c in animals_list_vbox.get_children():
+		c.queue_free()
+	for i in range(ANIMALS.size()):
+		var an: Dictionary = ANIMALS[i]
+		var is_unlocked: bool = unlocked_animals[i]
+		var is_selected := i == current_animal_idx
+		var can_buy := (not is_unlocked) and (total_coins >= int(an.cost))
+
+		var row := PanelContainer.new()
+		var bg: Color = an.color.darkened(0.45) if is_unlocked else Color(0.14, 0.16, 0.22, 0.92)
+		var border := Color(1.0, 0.88, 0.28) if is_selected else Color(1, 1, 1, 0.22)
+		row.add_theme_stylebox_override("panel", _make_panel_style(bg, 16, border, 3 if is_selected else 1))
+		animals_list_vbox.add_child(row)
+
+		var rm := MarginContainer.new()
+		rm.add_theme_constant_override("margin_left", 14)
+		rm.add_theme_constant_override("margin_right", 14)
+		rm.add_theme_constant_override("margin_top", 10)
+		rm.add_theme_constant_override("margin_bottom", 10)
+		row.add_child(rm)
+
+		var hb := HBoxContainer.new()
+		hb.add_theme_constant_override("separation", 10)
+		rm.add_child(hb)
+
+		var info := VBoxContainer.new()
+		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		hb.add_child(info)
+
+		var t := Label.new()
+		t.text = an.name
+		t.add_theme_font_size_override("font_size", 20)
+		t.add_theme_color_override("font_color", Color.WHITE)
+		info.add_child(t)
+
+		var sub := Label.new()
+		sub.text = an.desc if is_unlocked else "%s • %d moedas" % [an.desc, int(an.cost)]
+		sub.add_theme_font_size_override("font_size", 13)
+		sub.add_theme_color_override("font_color", Color(0.88, 0.92, 0.98))
+		info.add_child(sub)
+
+		var btn_txt: String
+		var btn_col: Color
+		if is_selected:
+			btn_txt = "USANDO"
+			btn_col = Color(0.16, 0.72, 0.34)
+		elif is_unlocked:
+			btn_txt = "USAR"
+			btn_col = Color(0.18, 0.56, 0.88)
+		elif can_buy:
+			btn_txt = "LIBERAR (%d)" % int(an.cost)
+			btn_col = Color(0.92, 0.62, 0.10)
+		else:
+			btn_txt = "%d MOEDAS" % int(an.cost)
+			btn_col = Color(0.28, 0.30, 0.35)
+
+		var b := _make_button(btn_txt, btn_col, btn_col.lightened(0.12), Vector2(142, 44), 15)
+		b.disabled = (not is_unlocked) and (not can_buy)
+		var idx_cap := i
+		b.pressed.connect(func():
+			if not unlocked_animals[idx_cap]:
+				if total_coins >= int(ANIMALS[idx_cap].cost):
+					total_coins -= int(ANIMALS[idx_cap].cost)
+					unlocked_animals[idx_cap] = true
+					_play_sfx(SFX_WIN)
+				else:
+					return
+			else:
+				_play_sfx(SFX_BUTTON)
+			current_animal_idx = idx_cap
+			_save_data()
+			_swap_player_animal(current_animal_idx)
+			_play_anim("Celebrate", true, 1.0)
+			_update_menu_labels()
+			_open_animals_modal()
+		)
+		hb.add_child(b)
+
+	animals_overlay.visible = true
+
+
+func _update_menu_labels() -> void:
+	var lv: Dictionary = LEVELS[current_level_idx]
+	var an: Dictionary = ANIMALS[current_animal_idx]
+	lbl_menu_info.text = "Fase %d: %s • %s" % [current_level_idx + 1, lv.name, an.name]
+	lbl_menu_coins.text = "Moedas: %d   •   Recorde: %d" % [total_coins, best_score]
+	btn_sound.text = "SOM: ON" if audio_enabled else "SOM: OFF"
+
+
+# ============================================================
+# STATE TRANSITIONS
+# ============================================================
 func _enter_menu() -> void:
 	state = GameState.MENU
 	hud_panel.visible = false
 	menu_overlay.visible = true
+	levels_overlay.visible = false
+	animals_overlay.visible = false
+	win_overlay.visible = false
 	gameover_overlay.visible = false
-	lbl_menu_best.text = ("Recorde: %d" % best_score) if best_score > 0 else "Desvie dos obstáculos e colete moedas!"
 	_clear_run_objects()
 	current_lane = 1
 	player_y = 0.0
 	player_vy = 0.0
 	is_grounded = true
-	player_root.position = Vector3(0.0, 0.0, 0.0)
+	is_sliding = false
+	slide_timer = 0.0
+	slow_timer = 0.0
+	player_root.position = Vector3.ZERO
 	player_visual.rotation = Vector3.ZERO
-	if player_anim:
-		player_anim.speed_scale = 0.85
+	player_visual.scale = Vector3.ONE * 1.05
+	_play_anim("Idle", true, 1.0)
+	_update_menu_labels()
 
 
-func _start_game() -> void:
+func _start_game(keep_endless: bool = false) -> void:
 	_clear_run_objects()
+	_ensure_bgm()
 	state = GameState.PLAYING
+	endless_after_goal = keep_endless
 	current_lane = 1
-	speed = BASE_SPEED
+	speed = BASE_SPEED + current_level_idx * 1.2
 	distance = 0.0
-	coins = 0
+	run_coins = 0
 	score = 0
 	is_new_record = false
 	player_y = 0.0
 	player_vy = 0.0
 	is_grounded = true
+	is_sliding = false
+	slide_timer = 0.0
+	queued_slide = false
+	slow_timer = 0.0
 	squash_scale = Vector3.ONE
 	cam_shake = 0.0
 	next_spawn_dist = 16.0
-	player_root.position = Vector3(0.0, 0.0, 0.0)
+	player_root.position = Vector3.ZERO
 	player_visual.rotation = Vector3.ZERO
+	_play_anim("Run", true, 1.1)
 
 	hud_panel.visible = true
 	menu_overlay.visible = false
+	levels_overlay.visible = false
+	animals_overlay.visible = false
+	win_overlay.visible = false
 	gameover_overlay.visible = false
+	lbl_banner.visible = false
 	_update_hud()
 
-	# Pre-populate a few welcoming coins ahead
+	# Welcoming coins & initial waves
 	_spawn_coin_line(1, -18.0, 4, false)
 	_spawn_wave(-36.0)
 	_spawn_wave(-56.0)
 	_spawn_wave(-76.0)
 
 
+func _trigger_level_complete() -> void:
+	state = GameState.LEVEL_COMPLETE
+	_play_sfx(SFX_WIN)
+	_play_anim("Celebrate", true, 1.15)
+	_spawn_burst(player_root.position + Vector3(0, 1.2, 0), 18, coin_burst_mat)
+
+	completed_levels[current_level_idx] = true
+	if current_level_idx + 1 < LEVELS.size() and unlocked_level < current_level_idx + 1:
+		unlocked_level = current_level_idx + 1
+	total_coins += run_coins
+	if score > best_score:
+		best_score = score
+	_save_data()
+
+	var lv: Dictionary = LEVELS[current_level_idx]
+	lbl_win_title.text = "FASE %d CONCLUÍDA!" % (current_level_idx + 1)
+	var extra := "
+Nova fase desbloqueada!" if current_level_idx + 1 < LEVELS.size() else "
+Você zerou todas as fases!"
+	lbl_win_stats.text = "%s
+Pontos: %d  •  Moedas: +%d%s" % [lv.name, score, run_coins, extra]
+	btn_next_level.text = "PRÓXIMA FASE" if current_level_idx + 1 < LEVELS.size() else "JOGAR INFINITO"
+	win_overlay.visible = true
+
+
+func _on_next_level_pressed() -> void:
+	_play_sfx(SFX_BUTTON)
+	if current_level_idx + 1 < LEVELS.size():
+		current_level_idx += 1
+		_save_data()
+		_build_level_world(current_level_idx)
+		_start_game(false)
+	else:
+		_start_game(true)
+
+
 func _trigger_game_over() -> void:
 	state = GameState.GAME_OVER
-	cam_shake = 0.45
+	cam_shake = 0.50
+	_play_sfx(SFX_HIT)
+	_play_anim("Fall", false, 1.2)
+	total_coins += run_coins
 	if score > best_score:
 		best_score = score
 		is_new_record = true
-		_save_best_score()
+	_save_data()
 
 	lbl_go_score.text = "Pontos: %d" % score
-	lbl_go_coins.text = "Moedas: %d" % coins
+	lbl_go_coins.text = "Moedas: +%d (Total: %d)" % [run_coins, total_coins]
 	lbl_go_best.text = "Recorde: %d" % best_score
 	lbl_new_record.visible = is_new_record
 	lbl_hud_best.text = str(best_score)
 	gameover_overlay.visible = true
-	if player_anim:
-		player_anim.speed_scale = 0.0
 
 
 func _clear_run_objects() -> void:
@@ -612,20 +1374,45 @@ func _clear_run_objects() -> void:
 
 func _update_hud() -> void:
 	lbl_score.text = str(score)
-	lbl_coins.text = str(coins)
+	lbl_coins.text = str(run_coins)
 	lbl_hud_best.text = str(maxi(best_score, score))
+	var lv: Dictionary = LEVELS[current_level_idx]
+	var goal: float = lv.goal
+	if endless_after_goal:
+		lbl_fase_prog.text = "Fase %d: %s — %dm (Infinito)" % [current_level_idx + 1, lv.name, int(distance)]
+		prog_bar.max_value = 100.0
+		prog_bar.value = 100.0
+	else:
+		lbl_fase_prog.text = "Fase %d: %s — %dm / %dm" % [current_level_idx + 1, lv.name, mini(int(distance), int(goal)), int(goal)]
+		prog_bar.max_value = goal
+		prog_bar.value = minf(distance, goal)
 
 
+func _show_banner(text: String, col: Color) -> void:
+	lbl_banner.text = text
+	lbl_banner.add_theme_color_override("font_color", col)
+	lbl_banner.visible = true
+	banner_timer = 0.95
+
+
+# ============================================================
+# INPUT (SWIPE + KEYBOARD)
+# ============================================================
 func _unhandled_input(event: InputEvent) -> void:
-	# Keyboard controls
 	if event is InputEventKey and event.pressed and not event.echo:
-		if state == GameState.MENU:
-			if event.keycode in [KEY_SPACE, KEY_ENTER, KEY_UP, KEY_W]:
+		if state == GameState.MENU and not levels_overlay.visible and not animals_overlay.visible:
+			if event.keycode in [KEY_SPACE, KEY_ENTER]:
+				_play_sfx(SFX_BUTTON)
 				_start_game()
 			return
 		elif state == GameState.GAME_OVER:
 			if event.keycode in [KEY_SPACE, KEY_ENTER]:
+				_play_sfx(SFX_BUTTON)
 				_start_game()
+			return
+		elif state == GameState.LEVEL_COMPLETE:
+			if event.keycode in [KEY_SPACE, KEY_ENTER]:
+				_on_next_level_pressed()
 			return
 		elif state == GameState.PLAYING:
 			if event.keycode in [KEY_LEFT, KEY_A]:
@@ -635,9 +1422,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			elif event.keycode in [KEY_UP, KEY_W, KEY_SPACE]:
 				_jump()
 			elif event.keycode in [KEY_DOWN, KEY_S]:
-				_fast_drop()
+				_slide_or_drop()
 
-	# Touch / Mouse swipe controls
 	if event is InputEventScreenTouch:
 		if event.pressed:
 			touch_active = true
@@ -658,7 +1444,7 @@ func _unhandled_input(event: InputEvent) -> void:
 				if delta_v.y < 0.0:
 					_jump()
 				else:
-					_fast_drop()
+					_slide_or_drop()
 
 
 func _move_lane(dir: int) -> void:
@@ -670,29 +1456,80 @@ func _move_lane(dir: int) -> void:
 
 func _jump() -> void:
 	if is_grounded:
+		is_sliding = false
+		slide_timer = 0.0
+		queued_slide = false
 		player_vy = JUMP_VELOCITY
 		is_grounded = false
 		squash_scale = Vector3(0.82, 1.24, 0.90)
+		_play_sfx(SFX_JUMP)
+		_play_anim("Jump", false, 1.15)
+		_spawn_leaf_kick(player_root.position, 4)
 
 
-func _fast_drop() -> void:
-	if not is_grounded and player_vy > FAST_DROP_SPEED:
-		player_vy = FAST_DROP_SPEED
+func _slide_or_drop() -> void:
+	if is_grounded:
+		_begin_slide()
+	else:
+		queued_slide = true
+		if player_vy > FAST_DROP_SPEED:
+			player_vy = FAST_DROP_SPEED
 
 
+func _begin_slide() -> void:
+	is_sliding = true
+	slide_timer = SLIDE_DURATION
+	queued_slide = false
+	squash_scale = Vector3(1.16, 0.82, 1.10)
+	_play_sfx(SFX_SLIDE)
+	_play_anim("Slide", true, 1.1)
+	_spawn_leaf_kick(player_root.position, 6)
+
+
+# ============================================================
+# MAIN LOOP
+# ============================================================
 func _process(delta: float) -> void:
 	var dt := minf(delta, 0.05)
+	var t_sec := Time.get_ticks_msec() * 0.001
 
-	# Scroll clouds gently in all states
+	# Clouds & ambient swirling leaves in all states
+	var scroll_ref := 5.0 if state != GameState.PLAYING else speed
 	for cl in clouds:
-		cl.position.z += (2.5 if state != GameState.PLAYING else speed * 0.28) * dt
+		cl.position.z += scroll_ref * 0.25 * dt
 		if cl.position.z > 14.0:
 			cl.position.z = rng.randf_range(-95.0, -78.0)
-			cl.position.x = rng.randf_range(-20.0, 20.0)
+			cl.position.x = rng.randf_range(-19.0, 19.0)
+
+	for lf in ambient_leaves:
+		var n: Node3D = lf.node
+		n.position.y -= lf.fall_spd * dt
+		n.position.x += (sin(t_sec * 2.2 + lf.phase) * 1.1 + lf.drift_x * 0.4) * dt
+		n.position.z += scroll_ref * 0.45 * dt
+		n.rotation += lf.rot_spd * dt
+		if n.position.y < 0.1 or n.position.z > 8.0:
+			n.position = Vector3(rng.randf_range(-8.5, 8.5), rng.randf_range(6.5, 10.0), rng.randf_range(-48.0, -8.0))
+
+	# Sway trees/bushes/palms gently in the wind
+	for sc in scenery:
+		if sc.sway:
+			var n: Node3D = sc.node
+			n.rotation.z = sin(t_sec * 1.9 + sc.phase) * 0.045
+			n.rotation.x = cos(t_sec * 1.5 + sc.phase) * 0.025
+
+	if banner_timer > 0.0:
+		banner_timer -= dt
+		if banner_timer <= 0.0:
+			lbl_banner.visible = false
 
 	if state == GameState.MENU:
-		_scroll_environment(5.5, dt)
-		player_root.position.y = absf(sin(Time.get_ticks_msec() * 0.005)) * 0.08
+		_scroll_environment(4.5, dt)
+		_update_camera(dt)
+		return
+
+	if state == GameState.LEVEL_COMPLETE:
+		_update_particles(dt)
+		player_visual.rotation.y += dt * 1.4
 		_update_camera(dt)
 		return
 
@@ -703,24 +1540,31 @@ func _process(delta: float) -> void:
 
 	# --- PLAYING STATE ---
 	speed = minf(MAX_SPEED, speed + SPEED_ACCEL * dt)
-	var step := speed * dt
+	var eff_speed := speed
+	if slow_timer > 0.0:
+		slow_timer -= dt
+		eff_speed *= 0.62
+
+	var step := eff_speed * dt
 	distance += step
-	score = int(distance) + coins * 15
+	score = int(distance) + run_coins * 15
 	_update_hud()
 
-	if player_anim:
-		player_anim.speed_scale = 1.05 + (speed - BASE_SPEED) * 0.05
+	# Check fase goal completion
+	var goal_dist: float = LEVELS[current_level_idx].goal
+	if (not endless_after_goal) and distance >= goal_dist:
+		_trigger_level_complete()
+		return
 
-	_scroll_environment(speed, dt)
-	_update_player(dt)
-	_update_obstacles(step)
+	_scroll_environment(eff_speed, dt)
+	_update_player(dt, eff_speed)
+	_update_obstacles(step, dt, t_sec)
 	_update_coins(step, dt)
 	_update_particles(dt)
 	_update_camera(dt)
 
-	# Spawn new waves ahead
 	if distance >= next_spawn_dist:
-		var gap := clampf(21.0 - (speed - BASE_SPEED) * 0.35, 13.5, 21.0)
+		var gap := clampf(21.5 - (speed - BASE_SPEED) * 0.34, 13.5, 21.5)
 		next_spawn_dist = distance + gap
 		_spawn_wave(-84.0)
 
@@ -731,23 +1575,24 @@ func _scroll_environment(scroll_speed: float, dt: float) -> void:
 		tile.position.z += dz
 		if tile.position.z > 20.0:
 			tile.position.z -= NUM_TILES * TILE_LENGTH
-
-	for prop in scenery:
+	for sc in scenery:
+		var prop: Node3D = sc.node
 		prop.position.z += dz
 		if prop.position.z > 16.0:
 			prop.position.z -= 100.8
 
 
-func _update_player(dt: float) -> void:
-	# Smooth X lane tracking + tilt
+func _update_player(dt: float, eff_speed: float) -> void:
+	# Lane interpolation & banking
 	var target_x: float = LANE_X[current_lane]
 	var prev_x := player_root.position.x
 	player_root.position.x = lerpf(prev_x, target_x, minf(1.0, dt * 14.0))
 	var vx := (player_root.position.x - prev_x) / maxf(dt, 0.001)
-	var target_roll := clampf(-vx * 0.035, -0.28, 0.28)
+	var target_roll := clampf(-vx * 0.032, -0.26, 0.26)
 	player_visual.rotation.z = lerpf(player_visual.rotation.z, target_roll, minf(1.0, dt * 12.0))
+	player_visual.rotation.y = lerpf(player_visual.rotation.y, 0.0, minf(1.0, dt * 10.0))
 
-	# Jump physics
+	# Jump / gravity
 	if not is_grounded:
 		player_vy -= GRAVITY * dt
 		player_y += player_vy * dt
@@ -756,13 +1601,31 @@ func _update_player(dt: float) -> void:
 			player_vy = 0.0
 			is_grounded = true
 			squash_scale = Vector3(1.18, 0.80, 1.12)
+			_spawn_leaf_kick(player_root.position, 5)
+			if queued_slide:
+				_begin_slide()
+			else:
+				_play_anim("Run", true, 1.05 + (eff_speed - BASE_SPEED) * 0.04)
 	player_root.position.y = player_y
 
-	# Pitch slightly during jump
-	var target_pitch := clampf(player_vy * 0.025, -0.25, 0.28) if not is_grounded else 0.0
+	# Slide timer
+	if is_sliding:
+		slide_timer -= dt
+		if slide_timer <= 0.0:
+			is_sliding = false
+			if is_grounded:
+				_play_anim("Run", true, 1.05 + (eff_speed - BASE_SPEED) * 0.04)
+	elif is_grounded:
+		_play_anim("Run", true, 1.05 + (eff_speed - BASE_SPEED) * 0.04)
+		# Periodic running leaf kicks!
+		step_leaf_timer -= dt
+		if step_leaf_timer <= 0.0:
+			step_leaf_timer = 0.24
+			_spawn_leaf_kick(player_root.position + Vector3(rng.randf_range(-0.25, 0.25), 0.05, 0.45), 1)
+
+	var target_pitch := clampf(player_vy * 0.022, -0.22, 0.24) if not is_grounded else 0.0
 	player_visual.rotation.x = lerpf(player_visual.rotation.x, target_pitch, minf(1.0, dt * 10.0))
 
-	# Squash & stretch recovery
 	squash_scale = squash_scale.lerp(Vector3.ONE, minf(1.0, dt * 11.0))
 	player_visual.scale = squash_scale * 1.05
 
@@ -770,71 +1633,88 @@ func _update_player(dt: float) -> void:
 func _update_camera(dt: float) -> void:
 	var target_pos := Vector3(
 		player_root.position.x * 0.42,
-		cam_base_pos.y + player_y * 0.28,
+		cam_base_pos.y + player_y * 0.26,
 		cam_base_pos.z
 	)
+	if state == GameState.LEVEL_COMPLETE:
+		target_pos = Vector3(player_root.position.x + 1.8, 2.5, 4.2)
 	if cam_shake > 0.0:
 		cam_shake = maxf(0.0, cam_shake - dt * 1.8)
 		target_pos.x += rng.randf_range(-cam_shake, cam_shake) * 0.45
 		target_pos.y += rng.randf_range(-cam_shake, cam_shake) * 0.35
 
 	camera.position = camera.position.lerp(target_pos, minf(1.0, dt * 9.0))
-	var look_target := Vector3(player_root.position.x * 0.32, 1.05 + player_y * 0.15, -8.0)
+	var look_target := Vector3(player_root.position.x * 0.32, 1.0 + player_y * 0.14, -8.0 if state != GameState.LEVEL_COMPLETE else 0.0)
 	camera.look_at(look_target, Vector3.UP)
 
 
+# ============================================================
+# OBSTACLE & COIN SPAWNING
+# ============================================================
 func _spawn_wave(z_pos: float) -> void:
-	# Choose 1 or 2 lanes for obstacles; always leave at least 1 lane completely open
 	var open_lane := rng.randi_range(0, 2)
-	var num_obs := 1 if (distance < 90.0 or rng.randf() < 0.42) else 2
+	var num_obs := 1 if (distance < 70.0 or rng.randf() < 0.40) else 2
 	var used_lanes := [open_lane]
+	var allowed: Array = LEVELS[current_level_idx].obstacles
 
 	for _i in range(num_obs):
 		var lane := rng.randi_range(0, 2)
 		while lane in used_lanes:
 			lane = rng.randi_range(0, 2)
 		used_lanes.append(lane)
-		_spawn_obstacle(lane, z_pos + rng.randf_range(-1.2, 1.2))
+		var otype: String = allowed[rng.randi_range(0, allowed.size() - 1)]
+		_spawn_obstacle(otype, lane, z_pos + rng.randf_range(-1.0, 1.0))
 
-	# Spawn coins either in open lane OR arcing over one of the jumpable obstacles
-	if rng.randf() < 0.55:
+	if rng.randf() < 0.58:
 		_spawn_coin_line(open_lane, z_pos - 2.0, rng.randi_range(3, 5), false)
 	else:
 		var arc_lane: int = used_lanes[1] if used_lanes.size() > 1 else open_lane
 		_spawn_coin_line(arc_lane, z_pos, 5, true)
 
 
-func _spawn_obstacle(lane: int, z_pos: float) -> void:
-	var pick := rng.randi_range(0, 2)
+func _spawn_obstacle(otype: String, lane: int, z_pos: float) -> void:
 	var node: Node3D
 	var half_w := 0.72
-	var height := 0.95
-	var half_d := 0.45
+	var height := 0.92
+	var half_d := 0.42
 
-	if pick == 0:
-		node = SCENE_BARREIRA.instantiate()
-		half_w = 0.76
-		height = 0.96
-		half_d = 0.32
-	elif pick == 1:
-		node = SCENE_PEDRA.instantiate()
-		half_w = 0.68
-		height = 0.92
-		half_d = 0.55
-	else:
-		node = SCENE_TRONCO.instantiate()
-		half_w = 0.78
-		height = 0.78
-		half_d = 0.42
+	match otype:
+		"barreira":
+			node = SCENE_BARREIRA.instantiate()
+			half_w = 0.76; height = 0.96; half_d = 0.32
+		"pedra":
+			node = SCENE_PEDRA.instantiate()
+			half_w = 0.68; height = 0.92; half_d = 0.55
+		"tronco":
+			node = SCENE_TRONCO.instantiate()
+			half_w = 0.78; height = 0.78; half_d = 0.42
+		"galho":
+			node = SCENE_GALHO.instantiate()
+			half_w = 0.92; height = 2.2; half_d = 0.40
+		"carrinho":
+			node = SCENE_CARRINHO.instantiate()
+			half_w = 0.72; height = 1.65; half_d = 0.46
+		"lama":
+			node = SCENE_LAMA.instantiate()
+			half_w = 0.85; height = 0.30; half_d = 0.80
+		"coco":
+			node = SCENE_COCO.instantiate()
+			half_w = 0.58; height = 1.05; half_d = 0.55
+		_:
+			node = SCENE_BARREIRA.instantiate()
 
 	node.position = Vector3(LANE_X[lane], 0.0, z_pos)
 	add_child(node)
 	obstacles.append({
 		"node": node,
+		"type": otype,
 		"lane": lane,
 		"half_w": half_w,
 		"height": height,
 		"half_d": half_d,
+		"move_phase": rng.randf_range(0.0, TAU),
+		"hit_mud": false,
+		"passed_slide": false,
 	})
 
 
@@ -856,22 +1736,47 @@ func _spawn_coin_line(lane: int, center_z: float, count: int, arc: bool) -> void
 		})
 
 
-func _update_obstacles(step: float) -> void:
+func _update_obstacles(step: float, dt: float, t_sec: float) -> void:
 	var px := player_root.position.x
 	var py := player_root.position.y
 	var i := obstacles.size() - 1
 	while i >= 0:
 		var o := obstacles[i]
 		var n: Node3D = o.node
-		n.position.z += step
+		var otype: String = o.type
 
-		# Collision check (generous player hitbox so it feels fair)
+		n.position.z += step
+		if otype == "carrinho":
+			# Smoothly crosses lanes horizontally!
+			n.position.x = sin(t_sec * 1.85 + o.move_phase) * 2.45
+		elif otype == "coco":
+			# Rolls toward the player while spinning!
+			n.position.z += 5.8 * dt
+			n.rotation.x += 7.2 * dt
+
 		var dz := absf(n.position.z)
-		if dz < (o.half_d + 0.42):
+		if dz < (o.half_d + 0.40):
 			var dx := absf(n.position.x - px)
-			if dx < (o.half_w + 0.28) and py < (o.height - 0.12):
-				_trigger_game_over()
-				return
+			if dx < (o.half_w + 0.26):
+				if otype == "lama":
+					if py < 0.25 and not o.hit_mud:
+						o.hit_mud = true
+						slow_timer = 1.65
+						_play_sfx(SFX_SPLASH)
+						_spawn_burst(player_root.position + Vector3(0, 0.25, 0), 8, mud_burst_mat)
+						_show_banner("LAMA! -VELOCIDADE", Color(0.95, 0.68, 0.35))
+				elif otype == "galho":
+					if is_sliding and py < 0.25:
+						if not o.passed_slide:
+							o.passed_slide = true
+							_show_banner("BOA DESLIZADA!", Color(0.45, 1.0, 0.62))
+					elif py < 2.1:
+						_trigger_game_over()
+						return
+				else:
+					if py < (o.height - 0.14):
+						_trigger_game_over()
+						return
 
 		if n.position.z > 10.0:
 			n.queue_free()
@@ -891,11 +1796,11 @@ func _update_coins(step: float, dt: float) -> void:
 		n.rotation.y += dt * 3.4
 		n.position.y = c.base_y + sin(t_now + c.phase) * 0.12
 
-		# Pickup check
 		var d := Vector3(n.position.x - px, (n.position.y - py) * 0.8, n.position.z).length()
 		if d < 1.15:
-			coins += 1
-			_spawn_coin_burst(n.position)
+			run_coins += 1
+			_play_sfx(SFX_COIN, rng.randf_range(0.95, 1.12))
+			_spawn_burst(n.position, 7, coin_burst_mat)
 			n.queue_free()
 			active_coins.remove_at(i)
 			i -= 1
@@ -907,23 +1812,37 @@ func _update_coins(step: float, dt: float) -> void:
 		i -= 1
 
 
-func _spawn_coin_burst(pos: Vector3) -> void:
-	for _k in range(7):
+func _spawn_burst(pos: Vector3, count: int, mat: StandardMaterial3D) -> void:
+	for _k in range(count):
 		var mi := MeshInstance3D.new()
 		mi.mesh = coin_burst_mesh
-		mi.material_override = coin_burst_mat
+		mi.material_override = mat
 		mi.position = pos
 		add_child(mi)
-		var vel := Vector3(
-			rng.randf_range(-3.2, 3.2),
-			rng.randf_range(2.0, 5.2),
-			rng.randf_range(-2.5, 2.5)
-		)
 		burst_particles.append({
 			"node": mi,
-			"vel": vel,
-			"life": 0.42,
-			"max_life": 0.42,
+			"vel": Vector3(rng.randf_range(-3.4, 3.4), rng.randf_range(2.2, 5.4), rng.randf_range(-2.6, 2.6)),
+			"life": 0.44,
+			"max_life": 0.44,
+			"spin": Vector3(rng.randf_range(-5, 5), rng.randf_range(-5, 5), rng.randf_range(-5, 5)),
+		})
+
+
+func _spawn_leaf_kick(pos: Vector3, count: int) -> void:
+	var lv: Dictionary = LEVELS[current_level_idx]
+	var cols: Array = lv.leaf_colors
+	for _k in range(count):
+		var lf: Node3D = SCENE_FOLHA.instantiate()
+		_tint_leaf(lf, cols[rng.randi_range(0, cols.size() - 1)], lv.id == "cidade")
+		lf.position = pos + Vector3(rng.randf_range(-0.3, 0.3), 0.15, rng.randf_range(0.1, 0.4))
+		lf.scale = Vector3.ONE * rng.randf_range(0.7, 1.15)
+		add_child(lf)
+		burst_particles.append({
+			"node": lf,
+			"vel": Vector3(rng.randf_range(-2.0, 2.0), rng.randf_range(1.6, 3.4), rng.randf_range(1.5, 4.0)),
+			"life": 0.55,
+			"max_life": 0.55,
+			"spin": Vector3(rng.randf_range(-6, 6), rng.randf_range(-6, 6), rng.randf_range(-6, 6)),
 		})
 
 
@@ -936,22 +1855,9 @@ func _update_particles(dt: float) -> void:
 			p.node.queue_free()
 			burst_particles.remove_at(i)
 		else:
-			p.vel.y -= 14.0 * dt
+			p.vel.y -= 11.5 * dt
 			p.node.position += p.vel * dt
+			p.node.rotation += p.spin * dt
 			var sc := clampf(p.life / p.max_life, 0.05, 1.0)
 			p.node.scale = Vector3.ONE * sc
 		i -= 1
-
-func _warm_road_materials(node: Node) -> void:
-	if node is MeshInstance3D and node.mesh:
-		for s in range(node.mesh.get_surface_count()):
-			var mat: Material = (node as MeshInstance3D).mesh.surface_get_material(s)
-			if mat is BaseMaterial3D:
-				if mat.resource_name == "PathSand":
-					mat.albedo_color = Color(0.70, 0.54, 0.34)
-				elif mat.resource_name == "GrassBright":
-					mat.albedo_color = Color(0.24, 0.62, 0.22)
-				elif mat.resource_name == "GrassMid":
-					mat.albedo_color = Color(0.18, 0.50, 0.18)
-	for child in node.get_children():
-		_warm_road_materials(child)
