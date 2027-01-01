@@ -36,6 +36,20 @@ const SCENE_PALMEIRA = preload("res://assets/palmeira.glb")
 const SCENE_GUARDA_SOL = preload("res://assets/guarda_sol.glb")
 const SCENE_PREDIO = preload("res://assets/predio.glb")
 const SCENE_POSTE = preload("res://assets/poste.glb")
+const SCENE_PISTA_BEIRAMAR = preload("res://assets/pista_beiramar.glb")
+const SCENE_FAROL = preload("res://assets/farol.glb")
+const SCENE_BARCO = preload("res://assets/barco.glb")
+const SCENE_GAIVOTA = preload("res://assets/gaivota.glb")
+const SCENE_CARANGUEJO = preload("res://assets/caranguejo.glb")
+const SCENE_ONDA = preload("res://assets/onda.glb")
+
+# Custom v3 Shaders (WebGL2 / GL Compatibility)
+const SHADER_TOON_ANIMAL = preload("res://shaders/toon_animal.gdshader")
+const SHADER_FOLIAGE_WIND = preload("res://shaders/foliage_wind.gdshader")
+const SHADER_COIN_SHIMMER = preload("res://shaders/coin_shimmer.gdshader")
+const SHADER_WET_ROAD = preload("res://shaders/wet_road.gdshader")
+const SHADER_OCEAN = preload("res://shaders/ocean_realistic.gdshader")
+const SHADER_POST_GRADE = preload("res://shaders/post_grade.gdshader")
 
 # Procedural Audio
 const SFX_COIN = preload("res://audio/coin.wav")
@@ -183,6 +197,30 @@ var LEVELS: Array[Dictionary] = [
 		"leaf_count": 24,
 		"obstacles": ["carrinho", "barreira", "galho", "lama", "pedra", "coco"],
 		"badge_col": Color(0.34, 0.28, 0.78),
+		"wet_road": 0.55,
+	},
+	{
+		"id": "beiramar",
+		"name": "Beira-Mar",
+		"goal": 950.0,
+		"tile": SCENE_PISTA_BEIRAMAR,
+		"decor": [SCENE_FAROL, SCENE_BARCO],
+		"sway": false,
+		"sky_top": Color(0.12, 0.52, 0.94),
+		"sky_hor": Color(0.68, 0.91, 1.0),
+		"gnd_bot": Color(0.02, 0.24, 0.52),
+		"fog": Color(0.62, 0.88, 0.98),
+		"sun_col": Color(1.0, 0.97, 0.86),
+		"sun_eng": 0.85,
+		"amb_col": Color(0.72, 0.88, 1.0),
+		"amb_eng": 0.28,
+		"exposure": 0.64,
+		"leaf_colors": [Color(0.95, 0.98, 1.0), Color(0.55, 0.92, 1.0), Color(1.0, 0.92, 0.55)],
+		"leaf_count": 18,
+		"obstacles": ["onda", "caranguejo", "barreira", "galho", "lama", "coco"],
+		"badge_col": Color(0.05, 0.56, 0.78),
+		"wet_road": 0.82,
+		"ocean": true,
 	},
 ]
 
@@ -192,7 +230,7 @@ var LEVELS: Array[Dictionary] = [
 var state: GameState = GameState.MENU
 var current_level_idx: int = 0
 var unlocked_level: int = 0
-var completed_levels: Array[bool] = [false, false, false, false]
+var completed_levels: Array[bool] = [false, false, false, false, false]
 var current_animal_idx: int = 0
 var unlocked_animals: Array[bool] = [true, false, false, false]
 var total_coins: int = 0
@@ -235,6 +273,10 @@ var world_holder: Node3D
 var tiles: Array[Node3D] = []
 var scenery: Array[Dictionary] = [] # {node, base_rot_y, phase, sway}
 var clouds: Array[Node3D] = []
+var seagulls: Array[Dictionary] = []
+var ocean_mesh: MeshInstance3D
+var post_grade_mat: ShaderMaterial
+var coin_shader_mat: ShaderMaterial
 var ambient_leaves: Array[Dictionary] = [] # {node, phase, drift_x, fall_spd, rot_spd}
 var obstacles: Array[Dictionary] = [] # {node, type, lane, half_w, height, half_d, move_phase, hit_mud, passed_slide}
 var active_coins: Array[Dictionary] = []
@@ -438,6 +480,8 @@ func _setup_particle_resources() -> void:
 
 	mud_burst_mat = StandardMaterial3D.new()
 	mud_burst_mat.albedo_color = Color(0.38, 0.24, 0.12)
+	coin_shader_mat = ShaderMaterial.new()
+	coin_shader_mat.shader = SHADER_COIN_SHIMMER
 
 
 func _build_level_world(level_idx: int) -> void:
@@ -447,7 +491,9 @@ func _build_level_world(level_idx: int) -> void:
 	tiles.clear()
 	scenery.clear()
 	clouds.clear()
+	seagulls.clear()
 	ambient_leaves.clear()
+	ocean_mesh = null
 
 	var lv: Dictionary = LEVELS[level_idx]
 
@@ -465,13 +511,48 @@ func _build_level_world(level_idx: int) -> void:
 	sun_light.light_color = lv.sun_col
 	sun_light.light_energy = lv.sun_eng
 
+	# Update post-grade vignette tint per fase
+	if is_instance_valid(post_grade_mat):
+		post_grade_mat.set_shader_parameter("tint_color", lv.gnd_bot.darkened(0.45))
+		post_grade_mat.set_shader_parameter("vignette_strength", 0.34 if lv.id == "cidade" else 0.22)
+
 	# 11 seamless road tiles
 	var tile_scene: PackedScene = lv.tile
+	var wet_val: float = float(lv.get("wet_road", 0.0))
 	for i in range(NUM_TILES):
 		var tile: Node3D = tile_scene.instantiate()
 		tile.position = Vector3(0.0, 0.0, 15.0 - i * TILE_LENGTH)
+		if wet_val > 0.0:
+			_apply_wet_road_shader(tile, lv.sky_hor, lv.sun_col, wet_val)
 		world_holder.add_child(tile)
 		tiles.append(tile)
+
+	# Realistic Gerstner-wave Ocean plane for Fase 5: Beira-Mar!
+	if bool(lv.get("ocean", false)):
+		var pm := PlaneMesh.new()
+		pm.size = Vector2(140.0, 140.0)
+		pm.subdivide_width = 64
+		pm.subdivide_depth = 64
+		var omat := ShaderMaterial.new()
+		omat.shader = SHADER_OCEAN
+		ocean_mesh = MeshInstance3D.new()
+		ocean_mesh.mesh = pm
+		ocean_mesh.material_override = omat
+		ocean_mesh.position = Vector3(0.0, -0.78, -42.0)
+		world_holder.add_child(ocean_mesh)
+
+		# Gliding coastal seagulls!
+		for _g in range(7):
+			var gull: Node3D = SCENE_GAIVOTA.instantiate()
+			gull.position = Vector3(rng.randf_range(-16.0, 16.0), rng.randf_range(5.0, 11.5), rng.randf_range(-75.0, -5.0))
+			gull.scale = Vector3.ONE * rng.randf_range(0.9, 1.35)
+			world_holder.add_child(gull)
+			seagulls.append({
+				"node": gull,
+				"base_y": gull.position.y,
+				"phase": rng.randf_range(0.0, TAU),
+				"vx": rng.randf_range(1.6, 3.2) * (-1.0 if rng.randf() < 0.5 else 1.0),
+			})
 
 	# Side decor
 	var decor_scenes: Array = lv.decor
@@ -483,23 +564,45 @@ func _build_level_world(level_idx: int) -> void:
 			var sc_scene: PackedScene = decor_scenes[0] if pick_first else decor_scenes[1]
 			var prop: Node3D = sc_scene.instantiate()
 			var x_off: float
+			var y_pos := 0.0
+			var is_boat := false
 			if lv.id == "cidade":
 				x_off = rng.randf_range(6.6, 11.0) if pick_first else 4.35
 				prop.rotation.y = (0.0 if side < 0.0 else PI) if not pick_first else (PI * 0.5 * rng.randi_range(0, 3))
+			elif lv.id == "beiramar":
+				# Place fewer lighthouses & sailboats spaced nicely over the ocean
+				if i % 3 != 0:
+					prop.queue_free()
+					continue
+				if pick_first and i % 6 == 0:
+					x_off = rng.randf_range(8.5, 14.5)
+					y_pos = -0.35
+					prop.rotation.y = rng.randf_range(0.0, TAU)
+				else:
+					prop.queue_free()
+					prop = SCENE_BARCO.instantiate()
+					x_off = rng.randf_range(8.2, 18.0)
+					y_pos = -0.82
+					prop.rotation.y = rng.randf_range(0.0, TAU)
+					is_boat = true
 			else:
 				x_off = rng.randf_range(5.2, 11.2) if pick_first else rng.randf_range(4.4, 7.2)
 				prop.rotation.y = rng.randf_range(0.0, TAU)
-			prop.position = Vector3(side * x_off, 0.0, z_pos + rng.randf_range(-0.9, 0.9))
+			prop.position = Vector3(side * x_off, y_pos, z_pos + rng.randf_range(-0.9, 0.9))
 			var sc := rng.randf_range(0.88, 1.28)
 			if lv.id == "cidade" and pick_first:
 				prop.scale = Vector3(sc, rng.randf_range(0.75, 1.45), sc)
 			else:
 				prop.scale = Vector3.ONE * sc
+			if do_sway:
+				_apply_foliage_wind_shader(prop, lv.sky_hor)
 			world_holder.add_child(prop)
 			scenery.append({
 				"node": prop,
+				"base_y": y_pos,
 				"phase": rng.randf_range(0.0, TAU),
 				"sway": do_sway,
+				"boat": is_boat,
 			})
 
 	# Clouds
@@ -564,6 +667,7 @@ func _swap_player_animal(animal_idx: int) -> void:
 	var a_scene: PackedScene = ANIMALS[animal_idx].scene
 	player_visual = a_scene.instantiate()
 	player_visual.scale = Vector3.ONE * 1.05
+	_apply_toon_shader(player_visual, LEVELS[current_level_idx].sun_col)
 	player_root.add_child(player_visual)
 	player_anim = _find_animation_player(player_visual)
 	current_anim_name = ""
@@ -641,7 +745,20 @@ func _make_button(text: String, bg: Color, hover_bg: Color, min_size := Vector2(
 
 
 func _setup_ui() -> void:
+	# Lightweight 1-pass mobile vignette / color grade overlay
+	var post_layer := CanvasLayer.new()
+	post_layer.layer = 0
+	add_child(post_layer)
+	var post_rect := ColorRect.new()
+	post_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
+	post_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	post_grade_mat = ShaderMaterial.new()
+	post_grade_mat.shader = SHADER_POST_GRADE
+	post_rect.material = post_grade_mat
+	post_layer.add_child(post_rect)
+
 	ui_layer = CanvasLayer.new()
+	ui_layer.layer = 1
 	add_child(ui_layer)
 
 	# --- HUD ---
@@ -775,7 +892,7 @@ func _setup_ui() -> void:
 	tv.add_child(lbl_title)
 
 	var lbl_sub := Label.new()
-	lbl_sub.text = "Corrida da Capivara • Edição 2"
+	lbl_sub.text = "Corrida da Capivara • Edição 3"
 	lbl_sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	lbl_sub.add_theme_font_size_override("font_size", 20)
 	lbl_sub.add_theme_color_override("font_color", Color(0.92, 0.97, 1.0))
@@ -1101,8 +1218,8 @@ func _open_levels_modal() -> void:
 		var rm := MarginContainer.new()
 		rm.add_theme_constant_override("margin_left", 14)
 		rm.add_theme_constant_override("margin_right", 14)
-		rm.add_theme_constant_override("margin_top", 10)
-		rm.add_theme_constant_override("margin_bottom", 10)
+		rm.add_theme_constant_override("margin_top", 7)
+		rm.add_theme_constant_override("margin_bottom", 7)
 		row.add_child(rm)
 
 		var hb := HBoxContainer.new()
@@ -1510,12 +1627,29 @@ func _process(delta: float) -> void:
 		if n.position.y < 0.1 or n.position.z > 8.0:
 			n.position = Vector3(rng.randf_range(-8.5, 8.5), rng.randf_range(6.5, 10.0), rng.randf_range(-48.0, -8.0))
 
-	# Sway trees/bushes/palms gently in the wind
+	# Gentle secondary sway for organic decor & wave bobbing for boats
 	for sc in scenery:
-		if sc.sway:
-			var n: Node3D = sc.node
-			n.rotation.z = sin(t_sec * 1.9 + sc.phase) * 0.045
-			n.rotation.x = cos(t_sec * 1.5 + sc.phase) * 0.025
+		var n: Node3D = sc.node
+		if sc.get("boat", false):
+			n.position.y = float(sc.base_y) + sin(t_sec * 2.2 + sc.phase) * 0.16
+			n.rotation.z = sin(t_sec * 1.8 + sc.phase) * 0.09
+			n.rotation.x = cos(t_sec * 1.5 + sc.phase) * 0.06
+		elif sc.sway:
+			n.rotation.z = sin(t_sec * 1.9 + sc.phase) * 0.025
+
+	# Gliding coastal seagulls
+	for g in seagulls:
+		var gn: Node3D = g.node
+		gn.position.x += float(g.vx) * dt
+		gn.position.y = float(g.base_y) + sin(t_sec * 2.4 + float(g.phase)) * 0.45
+		gn.position.z += scroll_ref * 0.35 * dt
+		gn.rotation.z = sin(t_sec * 3.0 + float(g.phase)) * 0.15
+		if gn.position.x > 22.0:
+			gn.position.x = -22.0
+		elif gn.position.x < -22.0:
+			gn.position.x = 22.0
+		if gn.position.z > 12.0:
+			gn.position.z = rng.randf_range(-80.0, -55.0)
 
 	if banner_timer > 0.0:
 		banner_timer -= dt
@@ -1700,6 +1834,12 @@ func _spawn_obstacle(otype: String, lane: int, z_pos: float) -> void:
 		"coco":
 			node = SCENE_COCO.instantiate()
 			half_w = 0.58; height = 1.05; half_d = 0.55
+		"caranguejo":
+			node = SCENE_CARANGUEJO.instantiate()
+			half_w = 0.68; height = 0.78; half_d = 0.48
+		"onda":
+			node = SCENE_ONDA.instantiate()
+			half_w = 0.86; height = 0.88; half_d = 0.44
 		_:
 			node = SCENE_BARREIRA.instantiate()
 
@@ -1723,6 +1863,7 @@ func _spawn_coin_line(lane: int, center_z: float, count: int, arc: bool) -> void
 	var start_z := center_z - (count - 1) * spacing * 0.5
 	for i in range(count):
 		var c: Node3D = SCENE_MOEDA.instantiate()
+		_apply_coin_shimmer(c)
 		var y_off := 0.55
 		if arc and count > 1:
 			var t := float(i) / float(count - 1)
@@ -1749,6 +1890,13 @@ func _update_obstacles(step: float, dt: float, t_sec: float) -> void:
 		if otype == "carrinho":
 			# Smoothly crosses lanes horizontally!
 			n.position.x = sin(t_sec * 1.85 + o.move_phase) * 2.45
+		elif otype == "caranguejo":
+			# Scuttles rapidly across lanes!
+			n.position.x = sin(t_sec * 2.55 + o.move_phase) * 2.35
+			n.rotation.z = sin(t_sec * 14.0 + o.move_phase) * 0.12
+		elif otype == "onda":
+			# Foamy wave surges & pulses!
+			n.scale.y = 1.0 + sin(t_sec * 6.0 + o.move_phase) * 0.10
 		elif otype == "coco":
 			# Rolls toward the player while spinning!
 			n.position.z += 5.8 * dt
@@ -1861,3 +2009,70 @@ func _update_particles(dt: float) -> void:
 			var sc := clampf(p.life / p.max_life, 0.05, 1.0)
 			p.node.scale = Vector3.ONE * sc
 		i -= 1
+
+
+# ============================================================
+# V3 SHADER APPLICATION HELPERS (WEBGL2 / COMPATIBILITY SAFE)
+# ============================================================
+func _apply_toon_shader(node: Node, rim_col: Color) -> void:
+	if node is MeshInstance3D:
+		var mi := node as MeshInstance3D
+		if mi.mesh:
+			for s in range(mi.mesh.get_surface_count()):
+				var orig: Material = mi.mesh.surface_get_material(s)
+				var sm := ShaderMaterial.new()
+				sm.shader = SHADER_TOON_ANIMAL
+				if orig is BaseMaterial3D:
+					var bm := orig as BaseMaterial3D
+					sm.set_shader_parameter("albedo_color", bm.albedo_color)
+					sm.set_shader_parameter("roughness_val", bm.roughness)
+					if bm.emission_enabled:
+						sm.set_shader_parameter("emission_color", bm.emission)
+						sm.set_shader_parameter("emission_strength", bm.emission_energy_multiplier)
+				sm.set_shader_parameter("rim_color", rim_col)
+				sm.set_shader_parameter("rim_strength", 0.52)
+				mi.set_surface_override_material(s, sm)
+	for child in node.get_children():
+		_apply_toon_shader(child, rim_col)
+
+
+func _apply_foliage_wind_shader(node: Node, rim_col: Color) -> void:
+	if node is MeshInstance3D:
+		var mi := node as MeshInstance3D
+		if mi.mesh:
+			for s in range(mi.mesh.get_surface_count()):
+				var orig: Material = mi.mesh.surface_get_material(s)
+				var sm := ShaderMaterial.new()
+				sm.shader = SHADER_FOLIAGE_WIND
+				if orig is BaseMaterial3D:
+					sm.set_shader_parameter("albedo_color", (orig as BaseMaterial3D).albedo_color)
+				sm.set_shader_parameter("rim_color", rim_col)
+				sm.set_shader_parameter("wind_strength", 0.11)
+				mi.set_surface_override_material(s, sm)
+	for child in node.get_children():
+		_apply_foliage_wind_shader(child, rim_col)
+
+
+func _apply_coin_shimmer(node: Node) -> void:
+	if node is MeshInstance3D:
+		(node as MeshInstance3D).material_override = coin_shader_mat
+	for child in node.get_children():
+		_apply_coin_shimmer(child)
+
+
+func _apply_wet_road_shader(node: Node, sky_col: Color, sun_col: Color, wet_val: float) -> void:
+	if node is MeshInstance3D:
+		var mi := node as MeshInstance3D
+		if mi.mesh and ("Road" in mi.name or "Deck" in mi.name):
+			for s in range(mi.mesh.get_surface_count()):
+				var orig: Material = mi.mesh.surface_get_material(s)
+				var sm := ShaderMaterial.new()
+				sm.shader = SHADER_WET_ROAD
+				if orig is BaseMaterial3D:
+					sm.set_shader_parameter("albedo_color", (orig as BaseMaterial3D).albedo_color)
+				sm.set_shader_parameter("sky_reflect_color", sky_col)
+				sm.set_shader_parameter("sun_reflect_color", sun_col)
+				sm.set_shader_parameter("wetness", wet_val)
+				mi.set_surface_override_material(s, sm)
+	for child in node.get_children():
+		_apply_wet_road_shader(child, sky_col, sun_col, wet_val)
