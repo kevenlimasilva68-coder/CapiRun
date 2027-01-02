@@ -1,10 +1,10 @@
-# CapiRun (Corrida da Capivara) — Edição 4: Expedição Brasil
+# CapiRun (Corrida da Capivara) — Edição 5: Expedição Brasil
 
 Jogue direto no navegador, sem login:
 
 **https://kevenlimasilva68-coder.github.io/CapiRun/**
 
-Corrida 3D em Godot 4.3 com dez fases, nove animais, obstáculos, música e efeitos sonoros.
+Corrida 3D em Godot 4.3 com treze fases, doze animais, obstáculos, música e efeitos sonoros.
 
 ## Fases
 
@@ -18,6 +18,9 @@ Corrida 3D em Godot 4.3 com dez fases, nove animais, obstáculos, música e efei
 8. Cataratas do Iguaçu
 9. Lençóis Maranhenses
 10. Rio no Carnaval
+11. Cerrado Dourado
+12. Chapada Diamantina
+13. Jalapão
 
 ## Animais
 
@@ -30,7 +33,14 @@ Corrida 3D em Godot 4.3 com dez fases, nove animais, obstáculos, música e efei
 - Bicho-Preguiça
 - Tamanduá-Bandeira
 - Lobo-Guará
+- Arara-Juba
+- Quati
+- Ema
 
-Desvie de barreiras, pedras, troncos, galhos baixos, poças de lama, carrinhos e cocos rolantes. Nas fases novas também aparecem Cipó Baixo, Raiz Gigante, Jacaré e Carro Alegórico. Colete moedas para desbloquear os outros animais.
+Desvie de barreiras, pedras, troncos, galhos baixos, poças de lama, carrinhos e cocos rolantes. Nas fases novas também aparecem Cipó Baixo, Raiz Gigante, Jacaré, Carro Alegórico, Quero-Quero e Sucuri. Colete moedas para desbloquear os outros animais.
+
+A Fase do Rio (Rio no Carnaval) ficou mais acessível: velocidade inicial menor, menos obstáculos por onda, carro alegórico mais lento e cocos com menos avanço.
+
+Os modelos 3D novos foram gerados no Blender. Os scripts e arquivos `.blend` estão em [`godot/tools/blender/`](godot/tools/blender/).
 
 O código-fonte do projeto Godot está em [`godot/`](godot/). Os arquivos na raiz deste repositório são a exportação web (HTML5) publicada no GitHub Pages.
