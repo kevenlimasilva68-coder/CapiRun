@@ -72,6 +72,22 @@ const SCENE_RAIZ = preload("res://assets/raiz.glb")
 const SCENE_JACARE = preload("res://assets/jacare.glb")
 const SCENE_CARRO_CARNAVAL = preload("res://assets/carro_carnaval.glb")
 
+# v5 new animals, fases, decor & obstacles
+const SCENE_ARARA_JUBA = preload("res://assets/arara_juba.glb")
+const SCENE_QUATI = preload("res://assets/quati.glb")
+const SCENE_EMA = preload("res://assets/ema.glb")
+const SCENE_QUERO_QUERO = preload("res://assets/quero_quero.glb")
+const SCENE_SUCURI = preload("res://assets/sucuri.glb")
+const SCENE_PISTA_CERRADO = preload("res://assets/pista_cerrado.glb")
+const SCENE_PISTA_CHAPADA = preload("res://assets/pista_chapada.glb")
+const SCENE_PISTA_JALAPAO = preload("res://assets/pista_jalapao.glb")
+const SCENE_ARVORE_CERRADO = preload("res://assets/arvore_cerrado.glb")
+const SCENE_CUPINZEIRO = preload("res://assets/cupinzeiro.glb")
+const SCENE_CAPIM = preload("res://assets/capim_dourado.glb")
+const SCENE_MORRO_CHAPADA = preload("res://assets/morro_chapada.glb")
+const SCENE_BURITI = preload("res://assets/buriti.glb")
+const SCENE_FERVEDOURO = preload("res://assets/fervedouro.glb")
+
 # Custom v3 Shaders (WebGL2 / GL Compatibility)
 const SHADER_TOON_ANIMAL = preload("res://shaders/toon_animal.gdshader")
 const SHADER_FOLIAGE_WIND = preload("res://shaders/foliage_wind.gdshader")
@@ -179,6 +195,30 @@ var ANIMALS: Array[Dictionary] = [
 		"cost": 300,
 		"scene": SCENE_LOBO,
 		"color": Color(0.86, 0.34, 0.08),
+	},
+	{
+		"id": "arara_juba",
+		"name": "Arara-Juba",
+		"desc": "Amarela com pontas verdes nas asas",
+		"cost": 340,
+		"scene": SCENE_ARARA_JUBA,
+		"color": Color(0.98, 0.82, 0.10),
+	},
+	{
+		"id": "quati",
+		"name": "Quati",
+		"desc": "Focinho comprido e cauda listrada",
+		"cost": 380,
+		"scene": SCENE_QUATI,
+		"color": Color(0.62, 0.38, 0.18),
+	},
+	{
+		"id": "ema",
+		"name": "Ema",
+		"desc": "Pernas longas do Cerrado",
+		"cost": 420,
+		"scene": SCENE_EMA,
+		"color": Color(0.50, 0.44, 0.36),
 	},
 ]
 
@@ -387,7 +427,7 @@ var LEVELS: Array[Dictionary] = [
 	{
 		"id": "carnaval",
 		"name": "Rio no Carnaval",
-		"goal": 1700.0,
+		"goal": 1600.0,
 		"tile": SCENE_PISTA_CARNAVAL,
 		"decor": [SCENE_CRISTO, SCENE_PAO_ACUCAR],
 		"sway": false,
@@ -402,9 +442,85 @@ var LEVELS: Array[Dictionary] = [
 		"exposure": 0.66,
 		"leaf_colors": [Color(1.0, 0.20, 0.58), Color(1.0, 0.86, 0.10), Color(0.16, 0.88, 0.46), Color(0.18, 0.78, 1.0)],
 		"leaf_count": 42,
-		"obstacles": ["carro_carnaval", "barreira", "galho", "coco", "carrinho"],
+		"obstacles": ["carro_carnaval", "barreira", "galho", "coco"],
 		"badge_col": Color(0.76, 0.18, 0.72),
 		"wet_road": 0.45,
+		"start_speed": 16.6,
+		"max_speed": 21.4,
+		"speed_accel": 0.13,
+		"spawn_gap_base": 24.5,
+		"spawn_gap_min": 17.8,
+		"spawn_gap_factor": 0.20,
+		"two_obs_chance": 0.30,
+		"safe_start": 120.0,
+		"mover_speed": 1.05,
+		"coco_roll": 2.8,
+		"hit_scale": 0.90,
+	},
+	{
+		"id": "cerrado",
+		"name": "Cerrado Dourado",
+		"goal": 1750.0,
+		"tile": SCENE_PISTA_CERRADO,
+		"decor": [SCENE_ARVORE_CERRADO, SCENE_CUPINZEIRO],
+		"sway": true,
+		"sky_top": Color(0.28, 0.58, 0.92),
+		"sky_hor": Color(0.96, 0.84, 0.52),
+		"gnd_bot": Color(0.62, 0.48, 0.18),
+		"fog": Color(0.92, 0.82, 0.55),
+		"sun_col": Color(1.0, 0.92, 0.70),
+		"sun_eng": 0.88,
+		"amb_col": Color(0.90, 0.84, 0.64),
+		"amb_eng": 0.30,
+		"exposure": 0.66,
+		"leaf_colors": [Color(0.92, 0.74, 0.18), Color(0.78, 0.62, 0.16), Color(0.42, 0.62, 0.22)],
+		"leaf_count": 28,
+		"obstacles": ["quero_quero", "tronco", "pedra", "galho", "lama"],
+		"badge_col": Color(0.82, 0.62, 0.12),
+		"birds": true,
+	},
+	{
+		"id": "chapada",
+		"name": "Chapada Diamantina",
+		"goal": 1900.0,
+		"tile": SCENE_PISTA_CHAPADA,
+		"decor": [SCENE_MORRO_CHAPADA, SCENE_CACHOEIRA],
+		"sway": false,
+		"sky_top": Color(0.18, 0.52, 0.92),
+		"sky_hor": Color(0.98, 0.78, 0.58),
+		"gnd_bot": Color(0.52, 0.24, 0.14),
+		"fog": Color(0.94, 0.76, 0.58),
+		"sun_col": Color(1.0, 0.90, 0.74),
+		"sun_eng": 0.86,
+		"amb_col": Color(0.92, 0.78, 0.66),
+		"amb_eng": 0.28,
+		"exposure": 0.64,
+		"leaf_colors": [Color(0.86, 0.42, 0.18), Color(0.96, 0.72, 0.28), Color(0.28, 0.62, 0.30)],
+		"leaf_count": 24,
+		"obstacles": ["sucuri", "pedra", "cipo", "lama", "raiz"],
+		"badge_col": Color(0.78, 0.32, 0.16),
+	},
+	{
+		"id": "jalapao",
+		"name": "Jalapão",
+		"goal": 2050.0,
+		"tile": SCENE_PISTA_JALAPAO,
+		"decor": [SCENE_BURITI, SCENE_FERVEDOURO],
+		"sway": true,
+		"sky_top": Color(0.12, 0.58, 0.94),
+		"sky_hor": Color(0.72, 0.92, 0.96),
+		"gnd_bot": Color(0.78, 0.62, 0.28),
+		"fog": Color(0.78, 0.90, 0.88),
+		"sun_col": Color(1.0, 0.96, 0.84),
+		"sun_eng": 0.80,
+		"amb_col": Color(0.78, 0.90, 0.92),
+		"amb_eng": 0.26,
+		"exposure": 0.58,
+		"leaf_colors": [Color(0.96, 0.84, 0.32), Color(0.22, 0.78, 0.72), Color(0.28, 0.70, 0.30)],
+		"leaf_count": 22,
+		"obstacles": ["sucuri", "quero_quero", "coco", "lama", "pedra"],
+		"badge_col": Color(0.10, 0.68, 0.70),
+		"birds": true,
 	},
 ]
 
@@ -414,9 +530,9 @@ var LEVELS: Array[Dictionary] = [
 var state: GameState = GameState.MENU
 var current_level_idx: int = 0
 var unlocked_level: int = 0
-var completed_levels: Array[bool] = [false, false, false, false, false, false, false, false, false, false]
+var completed_levels: Array[bool] = []
 var current_animal_idx: int = 0
-var unlocked_animals: Array[bool] = [true, false, false, false, false, false, false, false, false]
+var unlocked_animals: Array[bool] = []
 var total_coins: int = 0
 var best_score: int = 0
 var audio_enabled: bool = true
@@ -519,11 +635,18 @@ var lbl_go_coins: Label
 var lbl_go_best: Label
 var lbl_new_record: Label
 
+var preview_autostart: bool = false
+var screenshot_path: String = ""
+var screenshot_frames: int = 0
+var screenshot_menu_animals: bool = false
+
 
 func _ready() -> void:
 	rng.randomize()
+	_ensure_progress_arrays()
 	_load_save()
 	_check_web_preview_params()
+	_check_cli_preview_params()
 	_setup_audio()
 	_setup_environment()
 	_setup_camera()
@@ -534,20 +657,59 @@ func _ready() -> void:
 	_setup_player()
 	_setup_ui()
 	_enter_menu()
+	if screenshot_menu_animals:
+		_open_animals_modal()
+	elif preview_autostart:
+		_start_game()
+
+
+func _ensure_progress_arrays() -> void:
+	while completed_levels.size() < LEVELS.size():
+		completed_levels.append(false)
+	if completed_levels.size() > LEVELS.size():
+		completed_levels.resize(LEVELS.size())
+	while unlocked_animals.size() < ANIMALS.size():
+		unlocked_animals.append(unlocked_animals.size() == 0)
+	if unlocked_animals.size() > ANIMALS.size():
+		unlocked_animals.resize(ANIMALS.size())
+	if unlocked_animals.size() > 0:
+		unlocked_animals[0] = true
+
+
+func _apply_preview_selection(fase_val: String, animal_val: String) -> void:
+	if fase_val.is_valid_int():
+		var idx := clampi(int(fase_val), 0, LEVELS.size() - 1)
+		current_level_idx = idx
+		unlocked_level = maxi(unlocked_level, idx)
+	if animal_val.is_valid_int():
+		var aidx := clampi(int(animal_val), 0, ANIMALS.size() - 1)
+		current_animal_idx = aidx
+		unlocked_animals[aidx] = true
 
 
 func _check_web_preview_params() -> void:
 	if OS.has_feature("web"):
 		var q_fase = JavaScriptBridge.eval("new URLSearchParams(window.location.search).get('fase')")
-		if q_fase != null and str(q_fase).is_valid_int():
-			var idx := clampi(int(str(q_fase)), 0, LEVELS.size() - 1)
-			current_level_idx = idx
-			unlocked_level = maxi(unlocked_level, idx)
 		var q_animal = JavaScriptBridge.eval("new URLSearchParams(window.location.search).get('animal')")
-		if q_animal != null and str(q_animal).is_valid_int():
-			var aidx := clampi(int(str(q_animal)), 0, ANIMALS.size() - 1)
-			current_animal_idx = aidx
-			unlocked_animals[aidx] = true
+		_apply_preview_selection(str(q_fase) if q_fase != null else "", str(q_animal) if q_animal != null else "")
+
+
+func _check_cli_preview_params() -> void:
+	var fase_val := ""
+	var animal_val := ""
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--fase="):
+			fase_val = arg.substr(7)
+		elif arg.begins_with("--animal="):
+			animal_val = arg.substr(9)
+		elif arg.begins_with("--screenshot="):
+			screenshot_path = arg.substr(13)
+			preview_autostart = true
+		elif arg == "--autostart":
+			preview_autostart = true
+		elif arg == "--animals-menu":
+			screenshot_menu_animals = true
+	_apply_preview_selection(fase_val, animal_val)
 
 
 func _load_save() -> void:
@@ -559,10 +721,12 @@ func _load_save() -> void:
 		current_level_idx = clampi(int(cfg.get_value("progress", "current_level", 0)), 0, unlocked_level)
 		current_animal_idx = clampi(int(cfg.get_value("progress", "current_animal", 0)), 0, ANIMALS.size() - 1)
 		audio_enabled = bool(cfg.get_value("settings", "audio_enabled", true))
+		_ensure_progress_arrays()
 		for i in range(LEVELS.size()):
 			completed_levels[i] = bool(cfg.get_value("progress", "completed_%d" % i, false))
 		for i in range(ANIMALS.size()):
 			unlocked_animals[i] = bool(cfg.get_value("animals", "unlocked_%d" % i, i == 0))
+		unlocked_animals[0] = true
 		if not unlocked_animals[current_animal_idx]:
 			current_animal_idx = 0
 
@@ -737,17 +901,10 @@ func _build_level_world(level_idx: int) -> void:
 				world_holder.add_child(rb)
 
 		# Gliding coastal seagulls!
-		for _g in range(7):
-			var gull: Node3D = SCENE_GAIVOTA.instantiate()
-			gull.position = Vector3(rng.randf_range(-16.0, 16.0), rng.randf_range(5.0, 11.5), rng.randf_range(-75.0, -5.0))
-			gull.scale = Vector3.ONE * rng.randf_range(0.9, 1.35)
-			world_holder.add_child(gull)
-			seagulls.append({
-				"node": gull,
-				"base_y": gull.position.y,
-				"phase": rng.randf_range(0.0, TAU),
-				"vx": rng.randf_range(1.6, 3.2) * (-1.0 if rng.randf() < 0.5 else 1.0),
-			})
+		_spawn_flying_birds(SCENE_GAIVOTA, 7)
+
+	if bool(lv.get("birds", false)):
+		_spawn_flying_birds(SCENE_QUERO_QUERO, 6)
 
 	# Side decor
 	var decor_scenes: Array = lv.decor
@@ -807,6 +964,26 @@ func _build_level_world(level_idx: int) -> void:
 				x_off = rng.randf_range(10.5, 16.5)
 				y_pos = -0.3
 				prop.rotation.y = 0.0 if side < 0.0 else PI
+			elif lv.id == "cerrado":
+				if i % 2 != 0:
+					prop.queue_free()
+					continue
+				x_off = rng.randf_range(5.6, 11.5) if pick_first else rng.randf_range(4.8, 8.4)
+				prop.rotation.y = rng.randf_range(0.0, TAU)
+			elif lv.id == "chapada":
+				if i % 3 != 0:
+					prop.queue_free()
+					continue
+				x_off = rng.randf_range(9.2, 13.5) if pick_first else rng.randf_range(6.0, 9.0)
+				y_pos = -0.2
+				prop.rotation.y = 0.0 if pick_first else rng.randf_range(0.0, TAU)
+			elif lv.id == "jalapao":
+				if i % 2 != 0:
+					prop.queue_free()
+					continue
+				x_off = rng.randf_range(6.2, 12.0) if pick_first else rng.randf_range(5.4, 9.2)
+				y_pos = -0.15
+				prop.rotation.y = rng.randf_range(0.0, TAU)
 			else:
 				x_off = rng.randf_range(5.2, 11.2) if pick_first else rng.randf_range(4.4, 7.2)
 				prop.rotation.y = rng.randf_range(0.0, TAU)
@@ -859,6 +1036,20 @@ func _build_level_world(level_idx: int) -> void:
 			"drift_x": rng.randf_range(-1.4, 1.4),
 			"fall_spd": rng.randf_range(0.9, 2.2),
 			"rot_spd": Vector3(rng.randf_range(-3.0, 3.0), rng.randf_range(-3.0, 3.0), rng.randf_range(-3.0, 3.0)),
+		})
+
+
+func _spawn_flying_birds(scene: PackedScene, count: int) -> void:
+	for _g in range(count):
+		var bird: Node3D = scene.instantiate()
+		bird.position = Vector3(rng.randf_range(-16.0, 16.0), rng.randf_range(5.0, 11.5), rng.randf_range(-75.0, -5.0))
+		bird.scale = Vector3.ONE * rng.randf_range(0.9, 1.35)
+		world_holder.add_child(bird)
+		seagulls.append({
+			"node": bird,
+			"base_y": bird.position.y,
+			"phase": rng.randf_range(0.0, TAU),
+			"vx": rng.randf_range(1.6, 3.2) * (-1.0 if rng.randf() < 0.5 else 1.0),
 		})
 
 
@@ -1114,7 +1305,7 @@ func _setup_ui() -> void:
 	tv.add_child(lbl_title)
 
 	var lbl_sub := Label.new()
-	lbl_sub.text = "Corrida da Capivara • Expedição Brasil"
+	lbl_sub.text = "Corrida da Capivara • Expedição Brasil 2"
 	lbl_sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	lbl_sub.add_theme_font_size_override("font_size", 20)
 	lbl_sub.add_theme_color_override("font_color", Color(0.92, 0.97, 1.0))
@@ -1613,7 +1804,7 @@ func _start_game(keep_endless: bool = false) -> void:
 	state = GameState.PLAYING
 	endless_after_goal = keep_endless
 	current_lane = 1
-	speed = BASE_SPEED + current_level_idx * 1.2
+	speed = _level_start_speed()
 	distance = 0.0
 	run_coins = 0
 	score = 0
@@ -1838,6 +2029,7 @@ func _begin_slide() -> void:
 func _process(delta: float) -> void:
 	var dt := minf(delta, 0.05)
 	var t_sec := Time.get_ticks_msec() * 0.001
+	_maybe_capture_screenshot()
 
 	# Clouds & ambient swirling leaves in all states
 	var scroll_ref := 5.0 if state != GameState.PLAYING else speed
@@ -1902,7 +2094,7 @@ func _process(delta: float) -> void:
 		return
 
 	# --- PLAYING STATE ---
-	speed = minf(MAX_SPEED, speed + SPEED_ACCEL * dt)
+	speed = minf(_level_max_speed(), speed + _level_speed_accel() * dt)
 	var eff_speed := speed
 	if slow_timer > 0.0:
 		slow_timer -= dt
@@ -1927,7 +2119,11 @@ func _process(delta: float) -> void:
 	_update_camera(dt)
 
 	if distance >= next_spawn_dist:
-		var gap := clampf(21.5 - (speed - BASE_SPEED) * 0.34, 13.5, 21.5)
+		var lv_gap: Dictionary = LEVELS[current_level_idx]
+		var gap_base := float(lv_gap.get("spawn_gap_base", 21.5))
+		var gap_min := float(lv_gap.get("spawn_gap_min", 13.5))
+		var gap_factor := float(lv_gap.get("spawn_gap_factor", 0.34))
+		var gap := clampf(gap_base - (speed - BASE_SPEED) * gap_factor, gap_min, gap_base)
 		next_spawn_dist = distance + gap
 		_spawn_wave(-84.0)
 
@@ -2014,9 +2210,46 @@ func _update_camera(dt: float) -> void:
 # ============================================================
 # OBSTACLE & COIN SPAWNING
 # ============================================================
+func _level_start_speed() -> float:
+	var lv: Dictionary = LEVELS[current_level_idx]
+	if lv.has("start_speed"):
+		return float(lv.start_speed)
+	return BASE_SPEED + current_level_idx * 1.2
+
+
+func _level_max_speed() -> float:
+	var lv: Dictionary = LEVELS[current_level_idx]
+	if lv.has("max_speed"):
+		return float(lv.max_speed)
+	return MAX_SPEED
+
+
+func _level_speed_accel() -> float:
+	var lv: Dictionary = LEVELS[current_level_idx]
+	if lv.has("speed_accel"):
+		return float(lv.speed_accel)
+	return SPEED_ACCEL
+
+
+func _maybe_capture_screenshot() -> void:
+	if screenshot_path.is_empty():
+		return
+	screenshot_frames += 1
+	if screenshot_frames < 80:
+		return
+	var img := get_viewport().get_texture().get_image()
+	if img:
+		img.save_png(screenshot_path)
+	screenshot_path = ""
+	get_tree().quit()
+
+
 func _spawn_wave(z_pos: float) -> void:
 	var open_lane := rng.randi_range(0, 2)
-	var num_obs := 1 if (distance < 70.0 or rng.randf() < 0.40) else 2
+	var lv_spawn: Dictionary = LEVELS[current_level_idx]
+	var safe_start := float(lv_spawn.get("safe_start", 70.0))
+	var two_chance := float(lv_spawn.get("two_obs_chance", 0.60))
+	var num_obs := 1 if (distance < safe_start or rng.randf() > two_chance) else 2
 	var used_lanes := [open_lane]
 	var allowed: Array = LEVELS[current_level_idx].obstacles
 
@@ -2081,9 +2314,18 @@ func _spawn_obstacle(otype: String, lane: int, z_pos: float) -> void:
 		"carro_carnaval":
 			node = SCENE_CARRO_CARNAVAL.instantiate()
 			half_w = 0.78; height = 1.65; half_d = 0.50
+		"quero_quero":
+			node = SCENE_QUERO_QUERO.instantiate()
+			half_w = 0.62; height = 0.88; half_d = 0.40
+		"sucuri":
+			node = SCENE_SUCURI.instantiate()
+			half_w = 0.92; height = 0.46; half_d = 0.38
 		_:
 			node = SCENE_BARREIRA.instantiate()
 
+	var hit_scale := float(LEVELS[current_level_idx].get("hit_scale", 1.0))
+	half_w *= hit_scale
+	half_d *= hit_scale
 	node.position = Vector3(LANE_X[lane], 0.0, z_pos)
 	add_child(node)
 	obstacles.append({
@@ -2140,10 +2382,18 @@ func _update_obstacles(step: float, dt: float, t_sec: float) -> void:
 		elif otype == "jacare":
 			n.position.x = sin(t_sec * 1.9 + o.move_phase) * 2.35
 		elif otype == "carro_carnaval":
-			n.position.x = sin(t_sec * 1.65 + o.move_phase) * 2.40
+			var mover := float(LEVELS[current_level_idx].get("mover_speed", 1.65))
+			n.position.x = sin(t_sec * mover + o.move_phase) * 2.40
+		elif otype == "quero_quero":
+			n.position.x = sin(t_sec * 1.7 + o.move_phase) * 2.15
+			n.position.y = 0.18 + absf(sin(t_sec * 6.0 + o.move_phase)) * 0.22
+			n.rotation.z = sin(t_sec * 8.0 + o.move_phase) * 0.10
+		elif otype == "sucuri":
+			n.position.x = sin(t_sec * 1.35 + o.move_phase) * 2.20
 		elif otype == "coco":
 			# Rolls toward the player while spinning!
-			n.position.z += 5.8 * dt
+			var roll := float(LEVELS[current_level_idx].get("coco_roll", 5.8))
+			n.position.z += roll * dt
 			n.rotation.x += 7.2 * dt
 
 		var dz := absf(n.position.z)
@@ -2162,11 +2412,11 @@ func _update_obstacles(step: float, dt: float, t_sec: float) -> void:
 						if not o.passed_slide:
 							o.passed_slide = true
 							_show_banner("BOA DESLIZADA!", Color(0.45, 1.0, 0.62))
-					elif py < 2.1:
+					elif py < 2.1 and screenshot_path.is_empty():
 						_trigger_game_over()
 						return
 				else:
-					if py < (o.height - 0.14):
+					if py < (o.height - 0.14) and screenshot_path.is_empty():
 						_trigger_game_over()
 						return
 
