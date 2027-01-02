@@ -41,6 +41,8 @@ Desvie de barreiras, pedras, troncos, galhos baixos, poças de lama, carrinhos e
 
 A Fase do Rio (Rio no Carnaval) ficou mais acessível: velocidade inicial menor, menos obstáculos por onda, carro alegórico mais lento e cocos com menos avanço.
 
-Os modelos 3D novos foram gerados no Blender. Os scripts e arquivos `.blend` estão em [`godot/tools/blender/`](godot/tools/blender/).
+Os modelos 3D novos foram refeitos no Blender, com silhuetas reconhecíveis e cenários próprios para Cerrado, Chapada Diamantina e Jalapão. Os scripts e arquivos `.blend` estão em [`godot/tools/blender/`](godot/tools/blender/).
+
+Nas fases novas o jogador continua no chão: no Cerrado há florada noturna do ipê e a Flor do Ipê, que atrai moedas; na Chapada há pedras rolantes e spray de cachoeira para pular; no Jalapão há fervedouros e troncos-ponte para saltar.
 
 O código-fonte do projeto Godot está em [`godot/`](godot/). Os arquivos na raiz deste repositório são a exportação web (HTML5) publicada no GitHub Pages.

@@ -87,6 +87,12 @@ const SCENE_CAPIM = preload("res://assets/capim_dourado.glb")
 const SCENE_MORRO_CHAPADA = preload("res://assets/morro_chapada.glb")
 const SCENE_BURITI = preload("res://assets/buriti.glb")
 const SCENE_FERVEDOURO = preload("res://assets/fervedouro.glb")
+const SCENE_IPE_ROXO = preload("res://assets/ipe_roxo.glb")
+const SCENE_CACHOEIRA_CHAPADA = preload("res://assets/cachoeira_chapada.glb")
+const SCENE_PEDRA_ROLANTE = preload("res://assets/pedra_rolante.glb")
+const SCENE_DUNA_JALA = preload("res://assets/duna_jalapao.glb")
+const SCENE_TRONCO_PONTE = preload("res://assets/tronco_ponte.glb")
+const SCENE_FLOR_IPE = preload("res://assets/flor_ipe.glb")
 
 # Custom v3 Shaders (WebGL2 / GL Compatibility)
 const SHADER_TOON_ANIMAL = preload("res://shaders/toon_animal.gdshader")
@@ -95,6 +101,8 @@ const SHADER_COIN_SHIMMER = preload("res://shaders/coin_shimmer.gdshader")
 const SHADER_WET_ROAD = preload("res://shaders/wet_road.gdshader")
 const SHADER_OCEAN = preload("res://shaders/ocean_realistic.gdshader")
 const SHADER_POST_GRADE = preload("res://shaders/post_grade.gdshader")
+const SHADER_WATERFALL = preload("res://shaders/waterfall.gdshader")
+const SHADER_POOL = preload("res://shaders/pool_water.gdshader")
 
 # Procedural Audio
 const SFX_COIN = preload("res://audio/coin.wav")
@@ -462,65 +470,74 @@ var LEVELS: Array[Dictionary] = [
 		"name": "Cerrado Dourado",
 		"goal": 1750.0,
 		"tile": SCENE_PISTA_CERRADO,
-		"decor": [SCENE_ARVORE_CERRADO, SCENE_CUPINZEIRO],
+		"decor": [SCENE_ARVORE_CERRADO, SCENE_CUPINZEIRO, SCENE_IPE, SCENE_CAPIM, SCENE_IPE_ROXO],
 		"sway": true,
-		"sky_top": Color(0.28, 0.58, 0.92),
-		"sky_hor": Color(0.96, 0.84, 0.52),
-		"gnd_bot": Color(0.62, 0.48, 0.18),
-		"fog": Color(0.92, 0.82, 0.55),
-		"sun_col": Color(1.0, 0.92, 0.70),
-		"sun_eng": 0.88,
-		"amb_col": Color(0.90, 0.84, 0.64),
-		"amb_eng": 0.30,
-		"exposure": 0.66,
-		"leaf_colors": [Color(0.92, 0.74, 0.18), Color(0.78, 0.62, 0.16), Color(0.42, 0.62, 0.22)],
-		"leaf_count": 28,
-		"obstacles": ["quero_quero", "tronco", "pedra", "galho", "lama"],
-		"badge_col": Color(0.82, 0.62, 0.12),
+		"sky_top": Color(0.18, 0.46, 0.86),
+		"sky_hor": Color(0.98, 0.72, 0.32),
+		"gnd_bot": Color(0.46, 0.32, 0.10),
+		"fog": Color(0.86, 0.62, 0.28),
+		"sun_col": Color(1.0, 0.82, 0.48),
+		"sun_eng": 1.05,
+		"amb_col": Color(0.78, 0.62, 0.38),
+		"amb_eng": 0.34,
+		"exposure": 0.72,
+		"leaf_colors": [Color(0.96, 0.78, 0.16), Color(0.72, 0.28, 0.78)],
+		"leaf_count": 0,
+		"obstacles": ["quero_quero", "cupinzeiro", "tronco", "galho", "pedra"],
+		"badge_col": Color(0.82, 0.52, 0.08),
 		"birds": true,
+		"fog_begin": 52.0,
+		"fog_end": 118.0,
+		"night_bloom": true,
+		"powerup": true,
 	},
 	{
 		"id": "chapada",
 		"name": "Chapada Diamantina",
 		"goal": 1900.0,
 		"tile": SCENE_PISTA_CHAPADA,
-		"decor": [SCENE_MORRO_CHAPADA, SCENE_CACHOEIRA],
+		"decor": [SCENE_MORRO_CHAPADA, SCENE_CACHOEIRA_CHAPADA, SCENE_ARVORE, SCENE_SAMAMBAIA],
 		"sway": false,
-		"sky_top": Color(0.18, 0.52, 0.92),
-		"sky_hor": Color(0.98, 0.78, 0.58),
-		"gnd_bot": Color(0.52, 0.24, 0.14),
-		"fog": Color(0.94, 0.76, 0.58),
-		"sun_col": Color(1.0, 0.90, 0.74),
-		"sun_eng": 0.86,
-		"amb_col": Color(0.92, 0.78, 0.66),
-		"amb_eng": 0.28,
-		"exposure": 0.64,
-		"leaf_colors": [Color(0.86, 0.42, 0.18), Color(0.96, 0.72, 0.28), Color(0.28, 0.62, 0.30)],
-		"leaf_count": 24,
-		"obstacles": ["sucuri", "pedra", "cipo", "lama", "raiz"],
-		"badge_col": Color(0.78, 0.32, 0.16),
+		"sky_top": Color(0.12, 0.42, 0.86),
+		"sky_hor": Color(0.96, 0.62, 0.38),
+		"gnd_bot": Color(0.42, 0.16, 0.08),
+		"fog": Color(0.78, 0.48, 0.32),
+		"sun_col": Color(1.0, 0.78, 0.52),
+		"sun_eng": 1.0,
+		"amb_col": Color(0.72, 0.48, 0.34),
+		"amb_eng": 0.30,
+		"exposure": 0.70,
+		"leaf_colors": [Color(0.72, 0.32, 0.14)],
+		"leaf_count": 0,
+		"obstacles": ["pedra_rolante", "spray", "sucuri", "pedra", "cipo"],
+		"badge_col": Color(0.72, 0.26, 0.10),
+		"fog_begin": 48.0,
+		"fog_end": 112.0,
+		"powerup": true,
 	},
 	{
 		"id": "jalapao",
 		"name": "Jalapão",
 		"goal": 2050.0,
 		"tile": SCENE_PISTA_JALAPAO,
-		"decor": [SCENE_BURITI, SCENE_FERVEDOURO],
+		"decor": [SCENE_BURITI, SCENE_DUNA_JALA, SCENE_FERVEDOURO, SCENE_CAPIM],
 		"sway": true,
-		"sky_top": Color(0.12, 0.58, 0.94),
-		"sky_hor": Color(0.72, 0.92, 0.96),
-		"gnd_bot": Color(0.78, 0.62, 0.28),
-		"fog": Color(0.78, 0.90, 0.88),
-		"sun_col": Color(1.0, 0.96, 0.84),
-		"sun_eng": 0.80,
-		"amb_col": Color(0.78, 0.90, 0.92),
-		"amb_eng": 0.26,
-		"exposure": 0.58,
-		"leaf_colors": [Color(0.96, 0.84, 0.32), Color(0.22, 0.78, 0.72), Color(0.28, 0.70, 0.30)],
-		"leaf_count": 22,
-		"obstacles": ["sucuri", "quero_quero", "coco", "lama", "pedra"],
-		"badge_col": Color(0.10, 0.68, 0.70),
-		"birds": true,
+		"sky_top": Color(0.08, 0.48, 0.92),
+		"sky_hor": Color(0.62, 0.88, 0.92),
+		"gnd_bot": Color(0.72, 0.46, 0.16),
+		"fog": Color(0.70, 0.82, 0.78),
+		"sun_col": Color(1.0, 0.92, 0.72),
+		"sun_eng": 0.96,
+		"amb_col": Color(0.62, 0.78, 0.80),
+		"amb_eng": 0.28,
+		"exposure": 0.64,
+		"leaf_colors": [Color(0.92, 0.74, 0.28)],
+		"leaf_count": 0,
+		"obstacles": ["fervedouro", "tronco_ponte", "sucuri", "pedra", "coco"],
+		"badge_col": Color(0.08, 0.62, 0.64),
+		"fog_begin": 50.0,
+		"fog_end": 120.0,
+		"powerup": true,
 	},
 ]
 
@@ -639,6 +656,11 @@ var preview_autostart: bool = false
 var screenshot_path: String = ""
 var screenshot_frames: int = 0
 var screenshot_menu_animals: bool = false
+var screenshot_closeup: bool = false
+var magnet_timer: float = 0.0
+var night_bloom_on: bool = false
+var powerups: Array[Dictionary] = []
+var force_night_preview: bool = false
 
 
 func _ready() -> void:
@@ -659,6 +681,10 @@ func _ready() -> void:
 	_enter_menu()
 	if screenshot_menu_animals:
 		_open_animals_modal()
+	elif screenshot_closeup:
+		menu_overlay.visible = false
+		hud_panel.visible = false
+		_play_anim("Celebrate", true, 1.0)
 	elif preview_autostart:
 		_start_game()
 
@@ -709,6 +735,13 @@ func _check_cli_preview_params() -> void:
 			preview_autostart = true
 		elif arg == "--animals-menu":
 			screenshot_menu_animals = true
+		elif arg == "--closeup":
+			screenshot_closeup = true
+		elif arg == "--night":
+			force_night_preview = true
+			preview_autostart = true
+	if screenshot_closeup:
+		preview_autostart = false
 	_apply_preview_selection(fase_val, animal_val)
 
 
@@ -853,7 +886,10 @@ func _build_level_world(level_idx: int) -> void:
 	sky_mat.ground_bottom_color = lv.gnd_bot
 	sky_mat.ground_horizon_color = lv.fog
 	env.fog_light_color = lv.fog
+	env.fog_depth_begin = float(lv.get("fog_begin", 40.0))
+	env.fog_depth_end = float(lv.get("fog_end", 96.0))
 	env.ambient_light_color = lv.amb_col
+	night_bloom_on = false
 	env.ambient_light_energy = lv.amb_eng
 	env.tonemap_exposure = lv.exposure
 	sun_light.light_color = lv.sun_col
@@ -913,7 +949,7 @@ func _build_level_world(level_idx: int) -> void:
 		var z_pos := 12.0 - i * 3.6
 		for side in [-1.0, 1.0]:
 			var pick_first := rng.randf() < 0.62
-			var sc_scene: PackedScene = decor_scenes[0] if pick_first else decor_scenes[1]
+			var sc_scene: PackedScene = decor_scenes[rng.randi_range(0, decor_scenes.size() - 1)] if decor_scenes.size() > 2 else (decor_scenes[0] if pick_first else decor_scenes[1])
 			var prop: Node3D = sc_scene.instantiate()
 			var x_off: float
 			var y_pos := 0.0
@@ -965,25 +1001,20 @@ func _build_level_world(level_idx: int) -> void:
 				y_pos = -0.3
 				prop.rotation.y = 0.0 if side < 0.0 else PI
 			elif lv.id == "cerrado":
-				if i % 2 != 0:
-					prop.queue_free()
-					continue
-				x_off = rng.randf_range(5.6, 11.5) if pick_first else rng.randf_range(4.8, 8.4)
+				x_off = rng.randf_range(5.4, 12.2)
 				prop.rotation.y = rng.randf_range(0.0, TAU)
 			elif lv.id == "chapada":
-				if i % 3 != 0:
-					prop.queue_free()
-					continue
-				x_off = rng.randf_range(9.2, 13.5) if pick_first else rng.randf_range(6.0, 9.0)
-				y_pos = -0.2
-				prop.rotation.y = 0.0 if pick_first else rng.randf_range(0.0, TAU)
-			elif lv.id == "jalapao":
-				if i % 2 != 0:
-					prop.queue_free()
-					continue
-				x_off = rng.randf_range(6.2, 12.0) if pick_first else rng.randf_range(5.4, 9.2)
+				x_off = rng.randf_range(7.4, 14.0)
 				y_pos = -0.15
+				prop.rotation.y = rng.randf_range(-0.3, 0.3) if sc_scene == SCENE_CACHOEIRA_CHAPADA else rng.randf_range(0.0, TAU)
+				if sc_scene == SCENE_CACHOEIRA_CHAPADA:
+					_apply_named_shader(prop, SHADER_WATERFALL, "Water")
+			elif lv.id == "jalapao":
+				x_off = rng.randf_range(5.8, 12.5)
+				y_pos = -0.08
 				prop.rotation.y = rng.randf_range(0.0, TAU)
+				if sc_scene == SCENE_FERVEDOURO:
+					_apply_named_shader(prop, SHADER_POOL, "Pool")
 			else:
 				x_off = rng.randf_range(5.2, 11.2) if pick_first else rng.randf_range(4.4, 7.2)
 				prop.rotation.y = rng.randf_range(0.0, TAU)
@@ -1003,6 +1034,8 @@ func _build_level_world(level_idx: int) -> void:
 				"sway": do_sway,
 				"boat": is_boat,
 			})
+
+	_spawn_level_landmarks(lv)
 
 	# Clouds
 	for _i in range(9):
@@ -1037,6 +1070,53 @@ func _build_level_world(level_idx: int) -> void:
 			"fall_spd": rng.randf_range(0.9, 2.2),
 			"rot_spd": Vector3(rng.randf_range(-3.0, 3.0), rng.randf_range(-3.0, 3.0), rng.randf_range(-3.0, 3.0)),
 		})
+
+
+func _spawn_level_landmarks(lv: Dictionary) -> void:
+	if lv.id == "chapada":
+		for i in range(6):
+			var z := 8.0 - i * 16.0
+			for side in [-1.0, 1.0]:
+				var mesa: Node3D = SCENE_MORRO_CHAPADA.instantiate()
+				mesa.position = Vector3(side * 13.5, -0.2, z)
+				mesa.scale = Vector3.ONE * 1.35
+				mesa.rotation.y = 0.0 if side < 0.0 else PI
+				world_holder.add_child(mesa)
+				scenery.append({"node": mesa, "base_y": -0.2, "phase": 0.0, "sway": false, "boat": false})
+				if i % 2 == 0:
+					var fall: Node3D = SCENE_CACHOEIRA_CHAPADA.instantiate()
+					fall.position = Vector3(side * 8.6, -0.1, z - 4.0)
+					fall.rotation.y = PI * 0.5 if side < 0.0 else -PI * 0.5
+					_apply_named_shader(fall, SHADER_WATERFALL, "Water")
+					world_holder.add_child(fall)
+					scenery.append({"node": fall, "base_y": -0.1, "phase": 0.0, "sway": false, "boat": false})
+	elif lv.id == "jalapao":
+		for i in range(7):
+			var z := 10.0 - i * 14.0
+			for side in [-1.0, 1.0]:
+				var dune: Node3D = SCENE_DUNA_JALA.instantiate()
+				dune.position = Vector3(side * 12.5, -0.15, z)
+				dune.scale = Vector3.ONE * rng.randf_range(1.1, 1.5)
+				world_holder.add_child(dune)
+				scenery.append({"node": dune, "base_y": -0.15, "phase": 0.0, "sway": false, "boat": false})
+				var pool: Node3D = SCENE_FERVEDOURO.instantiate()
+				pool.position = Vector3(side * 7.4, -0.05, z - 5.0)
+				_apply_named_shader(pool, SHADER_POOL, "Pool")
+				world_holder.add_child(pool)
+				scenery.append({"node": pool, "base_y": -0.05, "phase": 0.0, "sway": false, "boat": false})
+	elif lv.id == "cerrado":
+		for i in range(8):
+			var z := 9.0 - i * 12.0
+			for side in [-1.0, 1.0]:
+				var tree: Node3D = (SCENE_IPE if i % 2 == 0 else SCENE_IPE_ROXO).instantiate()
+				tree.position = Vector3(side * rng.randf_range(6.2, 9.5), 0.0, z)
+				tree.scale = Vector3.ONE * rng.randf_range(1.05, 1.35)
+				world_holder.add_child(tree)
+				scenery.append({"node": tree, "base_y": 0.0, "phase": rng.randf_range(0.0, TAU), "sway": true, "boat": false})
+				var mound: Node3D = SCENE_CUPINZEIRO.instantiate()
+				mound.position = Vector3(side * rng.randf_range(4.8, 6.4), 0.0, z - 4.0)
+				world_holder.add_child(mound)
+				scenery.append({"node": mound, "base_y": 0.0, "phase": 0.0, "sway": false, "boat": false})
 
 
 func _spawn_flying_birds(scene: PackedScene, count: int) -> void:
@@ -1800,12 +1880,14 @@ func _enter_menu() -> void:
 
 func _start_game(keep_endless: bool = false) -> void:
 	_clear_run_objects()
+	magnet_timer = 0.0
+	night_bloom_on = false
 	_ensure_bgm()
 	state = GameState.PLAYING
 	endless_after_goal = keep_endless
 	current_lane = 1
 	speed = _level_start_speed()
-	distance = 0.0
+	distance = float(LEVELS[current_level_idx].goal) * 0.48 if force_night_preview else 0.0
 	run_coins = 0
 	score = 0
 	is_new_record = false
@@ -1907,6 +1989,10 @@ func _clear_run_objects() -> void:
 		if is_instance_valid(p.node):
 			p.node.queue_free()
 	burst_particles.clear()
+	for p in powerups:
+		if is_instance_valid(p.node):
+			p.node.queue_free()
+	powerups.clear()
 
 
 func _update_hud() -> void:
@@ -2115,7 +2201,9 @@ func _process(delta: float) -> void:
 	_update_player(dt, eff_speed)
 	_update_obstacles(step, dt, t_sec)
 	_update_coins(step, dt)
+	_update_powerups(step, dt)
 	_update_particles(dt)
+	_update_level_mood(dt)
 	_update_camera(dt)
 
 	if distance >= next_spawn_dist:
@@ -2195,7 +2283,9 @@ func _update_camera(dt: float) -> void:
 		cam_base_pos.y + player_y * 0.26,
 		cam_base_pos.z
 	)
-	if state == GameState.LEVEL_COMPLETE:
+	if screenshot_closeup:
+		target_pos = Vector3(player_root.position.x + 1.45, 1.05, -2.35)
+	elif state == GameState.LEVEL_COMPLETE:
 		target_pos = Vector3(player_root.position.x + 1.8, 2.5, 4.2)
 	if cam_shake > 0.0:
 		cam_shake = maxf(0.0, cam_shake - dt * 1.8)
@@ -2204,6 +2294,8 @@ func _update_camera(dt: float) -> void:
 
 	camera.position = camera.position.lerp(target_pos, minf(1.0, dt * 9.0))
 	var look_target := Vector3(player_root.position.x * 0.32, 1.0 + player_y * 0.14, -8.0 if state != GameState.LEVEL_COMPLETE else 0.0)
+	if screenshot_closeup:
+		look_target = Vector3(player_root.position.x, 0.72, 0.05)
 	camera.look_at(look_target, Vector3.UP)
 
 
@@ -2266,6 +2358,8 @@ func _spawn_wave(z_pos: float) -> void:
 	else:
 		var arc_lane: int = used_lanes[1] if used_lanes.size() > 1 else open_lane
 		_spawn_coin_line(arc_lane, z_pos, 5, true)
+	if bool(LEVELS[current_level_idx].get("powerup", false)) and rng.randf() < 0.16:
+		_spawn_powerup(open_lane, z_pos - 6.0)
 
 
 func _spawn_obstacle(otype: String, lane: int, z_pos: float) -> void:
@@ -2320,6 +2414,25 @@ func _spawn_obstacle(otype: String, lane: int, z_pos: float) -> void:
 		"sucuri":
 			node = SCENE_SUCURI.instantiate()
 			half_w = 0.92; height = 0.46; half_d = 0.38
+		"cupinzeiro":
+			node = SCENE_CUPINZEIRO.instantiate()
+			half_w = 0.55; height = 1.15; half_d = 0.42
+		"pedra_rolante":
+			node = SCENE_PEDRA_ROLANTE.instantiate()
+			half_w = 0.58; height = 0.86; half_d = 0.50
+		"spray":
+			node = SCENE_CACHOEIRA_CHAPADA.instantiate()
+			node.scale = Vector3(0.42, 0.42, 0.42)
+			_apply_named_shader(node, SHADER_WATERFALL, "Water")
+			half_w = 0.70; height = 0.35; half_d = 0.70
+		"fervedouro":
+			node = SCENE_FERVEDOURO.instantiate()
+			node.scale = Vector3(0.55, 0.55, 0.55)
+			_apply_named_shader(node, SHADER_POOL, "Pool")
+			half_w = 0.78; height = 0.28; half_d = 0.72
+		"tronco_ponte":
+			node = SCENE_TRONCO_PONTE.instantiate()
+			half_w = 0.70; height = 0.48; half_d = 0.36
 		_:
 			node = SCENE_BARREIRA.instantiate()
 
@@ -2395,18 +2508,27 @@ func _update_obstacles(step: float, dt: float, t_sec: float) -> void:
 			var roll := float(LEVELS[current_level_idx].get("coco_roll", 5.8))
 			n.position.z += roll * dt
 			n.rotation.x += 7.2 * dt
+		elif otype == "pedra_rolante":
+			n.position.z += 4.6 * dt
+			n.rotation.x += 6.4 * dt
 
 		var dz := absf(n.position.z)
 		if dz < (o.half_d + 0.40):
 			var dx := absf(n.position.x - px)
 			if dx < (o.half_w + 0.26):
-				if otype == "lama":
-					if py < 0.25 and not o.hit_mud:
+				if otype == "lama" or otype == "spray" or otype == "fervedouro":
+					var need_jump := otype != "lama"
+					if py < (0.55 if need_jump else 0.25) and not o.hit_mud:
 						o.hit_mud = true
-						slow_timer = 1.65
+						slow_timer = 1.45 if need_jump else 1.65
 						_play_sfx(SFX_SPLASH)
 						_spawn_burst(player_root.position + Vector3(0, 0.25, 0), 8, mud_burst_mat)
-						_show_banner("LAMA! -VELOCIDADE", Color(0.95, 0.68, 0.35))
+						var msg := "LAMA! -VELOCIDADE"
+						if otype == "spray":
+							msg = "CACHOEIRA! PULE!"
+						elif otype == "fervedouro":
+							msg = "FERVEDOURO! PULE!"
+						_show_banner(msg, Color(0.45, 0.86, 0.92) if need_jump else Color(0.95, 0.68, 0.35))
 				elif otype == "galho" or otype == "cipo":
 					if is_sliding and py < 0.25:
 						if not o.passed_slide:
@@ -2438,6 +2560,9 @@ func _update_coins(step: float, dt: float) -> void:
 		n.rotation.y += dt * 3.4
 		n.position.y = c.base_y + sin(t_now + c.phase) * 0.12
 
+		if magnet_timer > 0.0 and n.position.z < 8.0 and n.position.z > -6.0:
+			n.position.x = lerpf(n.position.x, px, minf(1.0, dt * 6.0))
+			n.position.y = lerpf(n.position.y, py, minf(1.0, dt * 4.0))
 		var d := Vector3(n.position.x - px, (n.position.y - py) * 0.8, n.position.z).length()
 		if d < 1.15:
 			run_coins += 1
@@ -2545,6 +2670,75 @@ func _apply_foliage_wind_shader(node: Node, rim_col: Color) -> void:
 				mi.set_surface_override_material(s, sm)
 	for child in node.get_children():
 		_apply_foliage_wind_shader(child, rim_col)
+
+
+func _apply_named_shader(node: Node, shader: Shader, name_part: String) -> void:
+	if node is MeshInstance3D and name_part in (node as MeshInstance3D).name:
+		var sm := ShaderMaterial.new()
+		sm.shader = shader
+		(node as MeshInstance3D).material_override = sm
+	for child in node.get_children():
+		_apply_named_shader(child, shader, name_part)
+
+
+func _spawn_powerup(lane: int, z_pos: float) -> void:
+	var node: Node3D = SCENE_FLOR_IPE.instantiate()
+	node.position = Vector3(LANE_X[lane], 0.7, z_pos)
+	add_child(node)
+	powerups.append({"node": node})
+
+
+func _update_powerups(step: float, dt: float) -> void:
+	if magnet_timer > 0.0:
+		magnet_timer -= dt
+	var px := player_root.position.x
+	var i := powerups.size() - 1
+	while i >= 0:
+		var p := powerups[i]
+		var n: Node3D = p.node
+		n.position.z += step
+		n.rotation.y += dt * 2.4
+		n.position.y = 0.7 + sin(Time.get_ticks_msec() * 0.004) * 0.08
+		if absf(n.position.z) < 0.8 and absf(n.position.x - px) < 0.9:
+			magnet_timer = 4.2
+			_show_banner("FLOR DO IPÊ! ÍMÃ", Color(1.0, 0.86, 0.22))
+			_play_sfx(SFX_COIN, 1.15)
+			n.queue_free()
+			powerups.remove_at(i)
+		elif n.position.z > 10.0:
+			n.queue_free()
+			powerups.remove_at(i)
+		i -= 1
+
+
+func _update_level_mood(_dt: float) -> void:
+	var lv: Dictionary = LEVELS[current_level_idx]
+	if not bool(lv.get("night_bloom", false)):
+		return
+	var goal: float = lv.goal
+	var should_night := state == GameState.PLAYING and distance > goal * 0.42
+	if should_night == night_bloom_on:
+		return
+	night_bloom_on = should_night
+	var env := world_env.environment
+	var sky_mat := env.sky.sky_material as ProceduralSkyMaterial
+	if night_bloom_on:
+		sky_mat.sky_top_color = Color(0.06, 0.08, 0.22)
+		sky_mat.sky_horizon_color = Color(0.42, 0.22, 0.48)
+		env.fog_light_color = Color(0.28, 0.16, 0.36)
+		env.ambient_light_color = Color(0.42, 0.32, 0.55)
+		env.ambient_light_energy = 0.42
+		sun_light.light_color = Color(0.72, 0.62, 0.95)
+		sun_light.light_energy = 0.55
+		_show_banner("FLORADA DO IPÊ", Color(0.92, 0.62, 1.0))
+	else:
+		sky_mat.sky_top_color = lv.sky_top
+		sky_mat.sky_horizon_color = lv.sky_hor
+		env.fog_light_color = lv.fog
+		env.ambient_light_color = lv.amb_col
+		env.ambient_light_energy = lv.amb_eng
+		sun_light.light_color = lv.sun_col
+		sun_light.light_energy = lv.sun_eng
 
 
 func _apply_coin_shimmer(node: Node) -> void:
