@@ -45,4 +45,6 @@ Os modelos 3D novos foram refeitos no Blender, com silhuetas reconhecíveis e ce
 
 Nas fases novas o jogador continua no chão: no Cerrado há florada noturna do ipê e a Flor do Ipê, que atrai moedas; na Chapada há pedras rolantes e spray de cachoeira para pular; no Jalapão há fervedouros e troncos-ponte para saltar.
 
+O céu de cada fase tem degradê, sol ou lua, nuvens macias e aves ao longe. O confete colorido voltou em todas as fases: peças chatas que giram e flutuam na paleta do lugar.
+
 O código-fonte do projeto Godot está em [`godot/`](godot/). Os arquivos na raiz deste repositório são a exportação web (HTML5) publicada no GitHub Pages.
