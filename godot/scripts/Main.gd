@@ -10,7 +10,12 @@ const SCENE_MICO = preload("res://assets/mico.glb")
 
 const SCENE_MOEDA = preload("res://assets/moeda.glb")
 const SCENE_FOLHA = preload("res://assets/folha.glb")
-const SCENE_NUVEM = preload("res://assets/nuvem.glb")
+const SCENE_CONFETE = preload("res://assets/confete.glb")
+const SCENE_CONFETE_LOSANGO = preload("res://assets/confete_losango.glb")
+const SCENE_NUVEM = preload("res://assets/nuvem_macia.glb")
+const SCENE_NUVEM_B = preload("res://assets/nuvem_macia_b.glb")
+const SCENE_ARARA_CEU = preload("res://assets/arara_ceu.glb")
+const SCENE_PERIQUITO_CEU = preload("res://assets/periquito_ceu.glb")
 
 # Obstacles (7 total)
 const SCENE_BARREIRA = preload("res://assets/barreira.glb")
@@ -103,6 +108,13 @@ const SHADER_OCEAN = preload("res://shaders/ocean_realistic.gdshader")
 const SHADER_POST_GRADE = preload("res://shaders/post_grade.gdshader")
 const SHADER_WATERFALL = preload("res://shaders/waterfall.gdshader")
 const SHADER_POOL = preload("res://shaders/pool_water.gdshader")
+const SHADER_SKY = preload("res://shaders/sky_stylized.gdshader")
+const SHADER_CLOUD = preload("res://shaders/cloud_soft.gdshader")
+const SHADER_GROUND = preload("res://shaders/ground_detail.gdshader")
+const SHADER_PROP = preload("res://shaders/stylized_prop.gdshader")
+const SHADER_RIVER = preload("res://shaders/river_water.gdshader")
+const SHADER_MIST = preload("res://shaders/mist_soft.gdshader")
+const SHADER_CONFETTI = preload("res://shaders/confetti.gdshader")
 
 # Procedural Audio
 const SFX_COIN = preload("res://audio/coin.wav")
@@ -481,8 +493,8 @@ var LEVELS: Array[Dictionary] = [
 		"amb_col": Color(0.78, 0.62, 0.38),
 		"amb_eng": 0.34,
 		"exposure": 0.72,
-		"leaf_colors": [Color(0.96, 0.78, 0.16), Color(0.72, 0.28, 0.78)],
-		"leaf_count": 0,
+		"leaf_colors": [Color(0.98, 0.82, 0.16), Color(0.74, 0.30, 0.82), Color(0.98, 0.94, 0.72), Color(0.36, 0.72, 0.28)],
+		"leaf_count": 34,
 		"obstacles": ["quero_quero", "cupinzeiro", "tronco", "galho", "pedra"],
 		"badge_col": Color(0.82, 0.52, 0.08),
 		"birds": true,
@@ -507,8 +519,8 @@ var LEVELS: Array[Dictionary] = [
 		"amb_col": Color(0.72, 0.48, 0.34),
 		"amb_eng": 0.30,
 		"exposure": 0.70,
-		"leaf_colors": [Color(0.72, 0.32, 0.14)],
-		"leaf_count": 0,
+		"leaf_colors": [Color(0.86, 0.38, 0.16), Color(0.98, 0.74, 0.28), Color(0.96, 0.90, 0.72), Color(0.62, 0.22, 0.12)],
+		"leaf_count": 30,
 		"obstacles": ["pedra_rolante", "spray", "sucuri", "pedra", "cipo"],
 		"badge_col": Color(0.72, 0.26, 0.10),
 		"fog_begin": 48.0,
@@ -522,17 +534,17 @@ var LEVELS: Array[Dictionary] = [
 		"tile": SCENE_PISTA_JALAPAO,
 		"decor": [SCENE_BURITI, SCENE_DUNA_JALA, SCENE_FERVEDOURO, SCENE_CAPIM],
 		"sway": true,
-		"sky_top": Color(0.08, 0.48, 0.92),
-		"sky_hor": Color(0.62, 0.88, 0.92),
+		"sky_top": Color(0.10, 0.42, 0.88),
+		"sky_hor": Color(0.55, 0.78, 0.92),
 		"gnd_bot": Color(0.72, 0.46, 0.16),
-		"fog": Color(0.70, 0.82, 0.78),
+		"fog": Color(0.62, 0.76, 0.78),
 		"sun_col": Color(1.0, 0.92, 0.72),
 		"sun_eng": 0.96,
 		"amb_col": Color(0.62, 0.78, 0.80),
 		"amb_eng": 0.28,
-		"exposure": 0.64,
-		"leaf_colors": [Color(0.92, 0.74, 0.28)],
-		"leaf_count": 0,
+		"exposure": 0.56,
+		"leaf_colors": [Color(0.96, 0.78, 0.28), Color(0.18, 0.78, 0.74), Color(0.98, 0.94, 0.78), Color(0.98, 0.52, 0.22)],
+		"leaf_count": 32,
 		"obstacles": ["fervedouro", "tronco_ponte", "sucuri", "pedra", "coco"],
 		"badge_col": Color(0.08, 0.62, 0.64),
 		"fog_begin": 50.0,
@@ -591,6 +603,11 @@ var tiles: Array[Node3D] = []
 var scenery: Array[Dictionary] = [] # {node, base_rot_y, phase, sway}
 var clouds: Array[Node3D] = []
 var seagulls: Array[Dictionary] = []
+var sky_flocks: Array[Dictionary] = []
+var mist_puffs: Array[Dictionary] = []
+var fireflies: Array[Dictionary] = []
+var dust_motes: Array[Dictionary] = []
+var sky_mat: ShaderMaterial
 var ocean_mesh: MeshInstance3D
 var post_grade_mat: ShaderMaterial
 var coin_shader_mat: ShaderMaterial
@@ -820,7 +837,9 @@ func _setup_environment() -> void:
 	world_env = WorldEnvironment.new()
 	var env := Environment.new()
 	var sky := Sky.new()
-	sky.sky_material = ProceduralSkyMaterial.new()
+	sky_mat = ShaderMaterial.new()
+	sky_mat.shader = SHADER_SKY
+	sky.sky_material = sky_mat
 	env.background_mode = Environment.BG_SKY
 	env.sky = sky
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
@@ -828,15 +847,21 @@ func _setup_environment() -> void:
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	env.fog_enabled = true
 	env.fog_mode = Environment.FOG_MODE_DEPTH
-	env.fog_depth_begin = 40.0
-	env.fog_depth_end = 96.0
+	env.fog_depth_begin = 42.0
+	env.fog_depth_end = 118.0
+	env.fog_sky_affect = 0.05
+	env.glow_enabled = true
+	env.glow_intensity = 0.42
+	env.glow_bloom = 0.12
+	env.glow_hdr_threshold = 0.82
 	world_env.environment = env
 	add_child(world_env)
 
 	sun_light = DirectionalLight3D.new()
 	sun_light.shadow_enabled = true
-	sun_light.shadow_bias = 0.04
-	sun_light.rotation_degrees = Vector3(-48.0, 32.0, 0.0)
+	sun_light.shadow_bias = 0.05
+	sun_light.shadow_blur = 1.4
+	sun_light.rotation_degrees = Vector3(-42.0, 28.0, 0.0)
 	add_child(sun_light)
 
 
@@ -844,7 +869,7 @@ func _setup_camera() -> void:
 	camera = Camera3D.new()
 	camera.fov = 58.0
 	camera.near = 0.2
-	camera.far = 140.0
+	camera.far = 190.0
 	camera.position = cam_base_pos
 	add_child(camera)
 	camera.look_at(Vector3(0.0, 1.0, -7.5), Vector3.UP)
@@ -873,32 +898,18 @@ func _build_level_world(level_idx: int) -> void:
 	scenery.clear()
 	clouds.clear()
 	seagulls.clear()
+	sky_flocks.clear()
+	mist_puffs.clear()
+	fireflies.clear()
+	dust_motes.clear()
 	ambient_leaves.clear()
 	ocean_mesh = null
 
 	var lv: Dictionary = LEVELS[level_idx]
 
 	# Apply theme sky, fog, lighting
-	var env := world_env.environment
-	var sky_mat := env.sky.sky_material as ProceduralSkyMaterial
-	sky_mat.sky_top_color = lv.sky_top
-	sky_mat.sky_horizon_color = lv.sky_hor
-	sky_mat.ground_bottom_color = lv.gnd_bot
-	sky_mat.ground_horizon_color = lv.fog
-	env.fog_light_color = lv.fog
-	env.fog_depth_begin = float(lv.get("fog_begin", 40.0))
-	env.fog_depth_end = float(lv.get("fog_end", 96.0))
-	env.ambient_light_color = lv.amb_col
 	night_bloom_on = false
-	env.ambient_light_energy = lv.amb_eng
-	env.tonemap_exposure = lv.exposure
-	sun_light.light_color = lv.sun_col
-	sun_light.light_energy = lv.sun_eng
-
-	# Update post-grade vignette tint per fase
-	if is_instance_valid(post_grade_mat):
-		post_grade_mat.set_shader_parameter("tint_color", lv.gnd_bot.darkened(0.45))
-		post_grade_mat.set_shader_parameter("vignette_strength", 0.34 if lv.id == "cidade" else 0.22)
+	_apply_level_look(lv, false)
 
 	# 11 seamless road tiles
 	var tile_scene: PackedScene = lv.tile
@@ -906,6 +917,7 @@ func _build_level_world(level_idx: int) -> void:
 	for i in range(NUM_TILES):
 		var tile: Node3D = tile_scene.instantiate()
 		tile.position = Vector3(0.0, 0.0, 15.0 - i * TILE_LENGTH)
+		_apply_ground_detail(tile, lv)
 		if wet_val > 0.0:
 			_apply_wet_road_shader(tile, lv.sky_hor, lv.sun_col, wet_val)
 		world_holder.add_child(tile)
@@ -925,6 +937,9 @@ func _build_level_world(level_idx: int) -> void:
 			omat.set_shader_parameter("deep_color", lv.water_deep)
 		ocean_mesh = MeshInstance3D.new()
 		ocean_mesh.mesh = pm
+		omat.set_shader_parameter("sky_zenith", lv.sky_top)
+		omat.set_shader_parameter("sky_horizon", lv.sky_hor)
+		omat.set_shader_parameter("sun_color", lv.sun_col)
 		ocean_mesh.material_override = omat
 		ocean_mesh.position = Vector3(0.0, -0.78, -42.0)
 		world_holder.add_child(ocean_mesh)
@@ -1024,8 +1039,10 @@ func _build_level_world(level_idx: int) -> void:
 				prop.scale = Vector3(sc, rng.randf_range(0.75, 1.45), sc)
 			else:
 				prop.scale = Vector3.ONE * sc
-			if do_sway:
+			if do_sway or _prop_sways(sc_scene):
 				_apply_foliage_wind_shader(prop, lv.sky_hor)
+			else:
+				_apply_stylized_prop(prop, lv.sun_col, 0.0)
 			world_holder.add_child(prop)
 			scenery.append({
 				"node": prop,
@@ -1036,39 +1053,44 @@ func _build_level_world(level_idx: int) -> void:
 			})
 
 	_spawn_level_landmarks(lv)
+	_spawn_sky_life(lv)
+	_spawn_river_water(lv)
 
-	# Clouds
-	for _i in range(9):
-		var cl: Node3D = SCENE_NUVEM.instantiate()
+	# Soft drifting clouds, kept high so they read as sky rather than blobs
+	for _i in range(8):
+		var cl: Node3D = (SCENE_NUVEM if _i % 2 == 0 else SCENE_NUVEM_B).instantiate()
 		cl.position = Vector3(
-			rng.randf_range(-19.0, 19.0),
-			rng.randf_range(9.5, 16.5),
-			rng.randf_range(-85.0, 0.0)
+			rng.randf_range(-22.0, 22.0),
+			rng.randf_range(8.2, 12.4),
+			rng.randf_range(-78.0, -22.0)
 		)
-		cl.scale = Vector3.ONE * rng.randf_range(1.2, 2.3)
+		cl.scale = Vector3.ONE * rng.randf_range(1.8, 3.4)
+		_apply_cloud_shader(cl, lv, false)
 		world_holder.add_child(cl)
 		clouds.append(cl)
 
-	# Ambient falling/swirling leaves (or night fireflies)
+	# Confete ambiente: pecas chatas que giram e flutuam na paleta da fase
 	var leaf_cols: Array = lv.leaf_colors
 	var leaf_n: int = lv.leaf_count
 	for _i in range(leaf_n):
-		var lf: Node3D = SCENE_FOLHA.instantiate()
+		var lf: Node3D = (SCENE_CONFETE if _i % 3 != 0 else SCENE_CONFETE_LOSANGO).instantiate()
 		var col: Color = leaf_cols[rng.randi_range(0, leaf_cols.size() - 1)]
-		_tint_leaf(lf, col, lv.id == "cidade")
+		_tint_confetti(lf, col, lv.id == "cidade" or night_bloom_on)
 		lf.position = Vector3(
-			rng.randf_range(-8.5, 8.5),
-			rng.randf_range(0.6, 8.5),
+			rng.randf_range(-7.5, 7.5),
+			rng.randf_range(0.8, 6.8),
 			rng.randf_range(-42.0, 5.0)
 		)
-		lf.scale = Vector3.ONE * rng.randf_range(0.75, 1.35)
+		lf.scale = Vector3.ONE * rng.randf_range(0.85, 1.45)
+		lf.rotation = Vector3(rng.randf_range(0.0, TAU), rng.randf_range(0.0, TAU), rng.randf_range(0.0, TAU))
 		world_holder.add_child(lf)
 		ambient_leaves.append({
 			"node": lf,
 			"phase": rng.randf_range(0.0, TAU),
-			"drift_x": rng.randf_range(-1.4, 1.4),
-			"fall_spd": rng.randf_range(0.9, 2.2),
-			"rot_spd": Vector3(rng.randf_range(-3.0, 3.0), rng.randf_range(-3.0, 3.0), rng.randf_range(-3.0, 3.0)),
+			"drift_x": rng.randf_range(-1.6, 1.6),
+			"fall_spd": rng.randf_range(0.35, 1.15),
+			"rot_spd": Vector3(rng.randf_range(-5.5, 5.5), rng.randf_range(-6.5, 6.5), rng.randf_range(-4.5, 4.5)),
+			"base_scale": lf.scale.x,
 		})
 
 
@@ -1081,6 +1103,7 @@ func _spawn_level_landmarks(lv: Dictionary) -> void:
 				mesa.position = Vector3(side * 13.5, -0.2, z)
 				mesa.scale = Vector3.ONE * 1.35
 				mesa.rotation.y = 0.0 if side < 0.0 else PI
+				_apply_stylized_prop(mesa, lv.sun_col, 0.0)
 				world_holder.add_child(mesa)
 				scenery.append({"node": mesa, "base_y": -0.2, "phase": 0.0, "sway": false, "boat": false})
 				if i % 2 == 0:
@@ -1097,6 +1120,7 @@ func _spawn_level_landmarks(lv: Dictionary) -> void:
 				var dune: Node3D = SCENE_DUNA_JALA.instantiate()
 				dune.position = Vector3(side * 12.5, -0.15, z)
 				dune.scale = Vector3.ONE * rng.randf_range(1.1, 1.5)
+				_apply_stylized_prop(dune, lv.sun_col, 0.0)
 				world_holder.add_child(dune)
 				scenery.append({"node": dune, "base_y": -0.15, "phase": 0.0, "sway": false, "boat": false})
 				var pool: Node3D = SCENE_FERVEDOURO.instantiate()
@@ -1111,6 +1135,7 @@ func _spawn_level_landmarks(lv: Dictionary) -> void:
 				var tree: Node3D = (SCENE_IPE if i % 2 == 0 else SCENE_IPE_ROXO).instantiate()
 				tree.position = Vector3(side * rng.randf_range(6.2, 9.5), 0.0, z)
 				tree.scale = Vector3.ONE * rng.randf_range(1.05, 1.35)
+				_apply_foliage_wind_shader(tree, lv.sky_hor)
 				world_holder.add_child(tree)
 				scenery.append({"node": tree, "base_y": 0.0, "phase": rng.randf_range(0.0, TAU), "sway": true, "boat": false})
 				var mound: Node3D = SCENE_CUPINZEIRO.instantiate()
@@ -1131,6 +1156,17 @@ func _spawn_flying_birds(scene: PackedScene, count: int) -> void:
 			"phase": rng.randf_range(0.0, TAU),
 			"vx": rng.randf_range(1.6, 3.2) * (-1.0 if rng.randf() < 0.5 else 1.0),
 		})
+
+
+func _tint_confetti(node: Node, col: Color, glow: bool) -> void:
+	if node is MeshInstance3D:
+		var sm := ShaderMaterial.new()
+		sm.shader = SHADER_CONFETTI
+		sm.set_shader_parameter("piece_color", col)
+		sm.set_shader_parameter("glow_strength", 0.85 if glow else 0.42)
+		(node as MeshInstance3D).material_override = sm
+	for child in node.get_children():
+		_tint_confetti(child, col, glow)
 
 
 func _tint_leaf(node: Node, col: Color, glow: bool) -> void:
@@ -2120,19 +2156,26 @@ func _process(delta: float) -> void:
 	# Clouds & ambient swirling leaves in all states
 	var scroll_ref := 5.0 if state != GameState.PLAYING else speed
 	for cl in clouds:
-		cl.position.z += scroll_ref * 0.25 * dt
-		if cl.position.z > 14.0:
-			cl.position.z = rng.randf_range(-95.0, -78.0)
-			cl.position.x = rng.randf_range(-19.0, 19.0)
+		cl.position.z += scroll_ref * 0.12 * dt
+		cl.position.x += sin(t_sec * 0.15 + cl.position.z * 0.02) * 0.35 * dt
+		if cl.position.z > 16.0:
+			cl.position.z = rng.randf_range(-120.0, -90.0)
+			cl.position.x = rng.randf_range(-28.0, 28.0)
+
+	_update_sky_life(scroll_ref, dt, t_sec)
 
 	for lf in ambient_leaves:
 		var n: Node3D = lf.node
-		n.position.y -= lf.fall_spd * dt
-		n.position.x += (sin(t_sec * 2.2 + lf.phase) * 1.1 + lf.drift_x * 0.4) * dt
-		n.position.z += scroll_ref * 0.45 * dt
+		var flutter := 0.55 + 0.45 * absf(sin(t_sec * 6.4 + float(lf.phase)))
+		n.position.y -= float(lf.fall_spd) * dt * (0.65 + 0.35 * flutter)
+		n.position.y += sin(t_sec * 3.1 + float(lf.phase)) * 0.35 * dt
+		n.position.x += (sin(t_sec * 2.4 + float(lf.phase)) * 1.3 + float(lf.drift_x) * 0.45) * dt
+		n.position.z += scroll_ref * 0.42 * dt
 		n.rotation += lf.rot_spd * dt
-		if n.position.y < 0.1 or n.position.z > 8.0:
-			n.position = Vector3(rng.randf_range(-8.5, 8.5), rng.randf_range(6.5, 10.0), rng.randf_range(-48.0, -8.0))
+		var base_sc := float(lf.get("base_scale", 1.0))
+		n.scale = Vector3(base_sc * flutter, base_sc, base_sc)
+		if n.position.y < 0.15 or n.position.z > 8.0:
+			n.position = Vector3(rng.randf_range(-7.5, 7.5), rng.randf_range(5.2, 8.4), rng.randf_range(-48.0, -8.0))
 
 	# Gentle secondary sway for organic decor & wave bobbing for boats
 	for sc in scenery:
@@ -2599,8 +2642,8 @@ func _spawn_leaf_kick(pos: Vector3, count: int) -> void:
 	var lv: Dictionary = LEVELS[current_level_idx]
 	var cols: Array = lv.leaf_colors
 	for _k in range(count):
-		var lf: Node3D = SCENE_FOLHA.instantiate()
-		_tint_leaf(lf, cols[rng.randi_range(0, cols.size() - 1)], lv.id == "cidade")
+		var lf: Node3D = SCENE_CONFETE.instantiate()
+		_tint_confetti(lf, cols[rng.randi_range(0, cols.size() - 1)], lv.id == "cidade" or night_bloom_on)
 		lf.position = pos + Vector3(rng.randf_range(-0.3, 0.3), 0.15, rng.randf_range(0.1, 0.4))
 		lf.scale = Vector3.ONE * rng.randf_range(0.7, 1.15)
 		add_child(lf)
@@ -2721,24 +2764,13 @@ func _update_level_mood(_dt: float) -> void:
 		return
 	night_bloom_on = should_night
 	var env := world_env.environment
-	var sky_mat := env.sky.sky_material as ProceduralSkyMaterial
 	if night_bloom_on:
-		sky_mat.sky_top_color = Color(0.06, 0.08, 0.22)
-		sky_mat.sky_horizon_color = Color(0.42, 0.22, 0.48)
-		env.fog_light_color = Color(0.28, 0.16, 0.36)
-		env.ambient_light_color = Color(0.42, 0.32, 0.55)
-		env.ambient_light_energy = 0.42
-		sun_light.light_color = Color(0.72, 0.62, 0.95)
-		sun_light.light_energy = 0.55
+		_apply_level_look(lv, true)
+		_set_night_atmosphere(true)
 		_show_banner("FLORADA DO IPÊ", Color(0.92, 0.62, 1.0))
 	else:
-		sky_mat.sky_top_color = lv.sky_top
-		sky_mat.sky_horizon_color = lv.sky_hor
-		env.fog_light_color = lv.fog
-		env.ambient_light_color = lv.amb_col
-		env.ambient_light_energy = lv.amb_eng
-		sun_light.light_color = lv.sun_col
-		sun_light.light_energy = lv.sun_eng
+		_apply_level_look(lv, false)
+		_set_night_atmosphere(false)
 
 
 func _apply_coin_shimmer(node: Node) -> void:
@@ -2764,3 +2796,251 @@ func _apply_wet_road_shader(node: Node, sky_col: Color, sun_col: Color, wet_val:
 				mi.set_surface_override_material(s, sm)
 	for child in node.get_children():
 		_apply_wet_road_shader(child, sky_col, sun_col, wet_val)
+
+
+func _apply_level_look(lv: Dictionary, night: bool) -> void:
+	var env := world_env.environment
+	var top: Color = Color(0.05, 0.07, 0.20) if night else lv.sky_top
+	var hor: Color = Color(0.46, 0.24, 0.52) if night else lv.sky_hor
+	var fog: Color = Color(0.30, 0.18, 0.38) if night else lv.fog
+	var sunset := 0.15
+	if lv.id in ["outono", "carnaval", "cerrado", "chapada", "pantanal"]:
+		sunset = 0.55
+	if night or lv.id == "cidade":
+		sunset = 0.2
+	sky_mat.set_shader_parameter("zenith_color", top)
+	sky_mat.set_shader_parameter("horizon_color", hor)
+	sky_mat.set_shader_parameter("ground_color", lv.gnd_bot)
+	sky_mat.set_shader_parameter("sun_color", lv.sun_col)
+	sky_mat.set_shader_parameter("sunset_color", hor.lerp(Color(1.0, 0.48, 0.22), 0.45))
+	sky_mat.set_shader_parameter("sunset_amount", sunset)
+	sky_mat.set_shader_parameter("night_amount", 1.0 if night or lv.id == "cidade" else 0.0)
+	sky_mat.set_shader_parameter("star_amount", 1.0 if night or lv.id == "cidade" else 0.0)
+	sky_mat.set_shader_parameter("haze_amount", 0.28 if lv.id in ["jalapao", "chapada", "amazonia"] else 0.18)
+	var sun_dir := Vector3(-0.22, 0.20, -0.95)
+	if lv.id in ["outono", "carnaval", "cerrado", "chapada"]:
+		sun_dir = Vector3(-0.38, 0.14, -0.91)
+	if night or lv.id == "cidade":
+		sun_dir = Vector3(0.15, 0.18, -0.97)
+	sky_mat.set_shader_parameter("sun_direction", sun_dir)
+	sky_mat.set_shader_parameter("sun_size", 0.028)
+	var glow := 0.85
+	if lv.id in ["jalapao", "praia", "lencois", "parque", "beiramar", "pantanal", "cataratas", "amazonia"]:
+		glow = 0.42
+	sky_mat.set_shader_parameter("sun_glow", glow if not night else 0.2)
+	env.fog_light_color = fog.lerp(hor, 0.45)
+	env.fog_depth_begin = float(lv.get("fog_begin", 46.0))
+	env.fog_depth_end = float(lv.get("fog_end", 124.0))
+	env.ambient_light_color = Color(0.46, 0.36, 0.62) if night else lv.amb_col.lerp(hor, 0.25)
+	env.ambient_light_energy = 0.48 if night else maxf(float(lv.amb_eng), 0.34)
+	env.tonemap_exposure = float(lv.exposure) * (0.92 if night else 1.0)
+	sun_light.light_color = Color(0.74, 0.66, 0.96) if night else lv.sun_col
+	sun_light.light_energy = 0.58 if night else float(lv.sun_eng)
+	if is_instance_valid(post_grade_mat):
+		post_grade_mat.set_shader_parameter("tint_color", lv.gnd_bot.darkened(0.35))
+		post_grade_mat.set_shader_parameter("vignette_strength", 0.30 if lv.id == "cidade" or night else 0.18)
+		post_grade_mat.set_shader_parameter("grade_tint", Color(0.92, 0.88, 1.0) if night or lv.id == "cidade" else Color(1.02, 0.99, 0.94))
+		post_grade_mat.set_shader_parameter("saturation", 1.04 if night else 1.08)
+		post_grade_mat.set_shader_parameter("contrast", 1.06)
+		post_grade_mat.set_shader_parameter("heat_amount", 0.85 if lv.id == "jalapao" else (0.35 if lv.id == "lencois" else 0.0))
+		post_grade_mat.set_shader_parameter("bloom_amount", 0.34 if night or lv.id == "cidade" else 0.20)
+
+
+func _apply_ground_detail(node: Node, lv: Dictionary) -> void:
+	if node is MeshInstance3D:
+		var mi := node as MeshInstance3D
+		if mi.mesh:
+			for s in range(mi.mesh.get_surface_count()):
+				var orig: Material = mi.get_active_material(s)
+				if orig == null:
+					orig = mi.mesh.surface_get_material(s)
+				var sm := ShaderMaterial.new()
+				sm.shader = SHADER_GROUND
+				if orig is BaseMaterial3D:
+					sm.set_shader_parameter("albedo_color", (orig as BaseMaterial3D).albedo_color)
+				sm.set_shader_parameter("tint_color", Color(1, 1, 1))
+				sm.set_shader_parameter("noise_strength", 0.26 if lv.id in ["chapada", "jalapao", "cerrado"] else 0.20)
+				mi.set_surface_override_material(s, sm)
+	for child in node.get_children():
+		_apply_ground_detail(child, lv)
+
+
+func _apply_stylized_prop(node: Node, rim_col: Color, wind: float) -> void:
+	if node is MeshInstance3D:
+		var mi := node as MeshInstance3D
+		if mi.mesh and mi.material_override == null:
+			for s in range(mi.mesh.get_surface_count()):
+				var orig: Material = mi.mesh.surface_get_material(s)
+				var sm := ShaderMaterial.new()
+				sm.shader = SHADER_PROP
+				if orig is BaseMaterial3D:
+					sm.set_shader_parameter("albedo_color", (orig as BaseMaterial3D).albedo_color)
+					sm.set_shader_parameter("roughness_val", (orig as BaseMaterial3D).roughness)
+				sm.set_shader_parameter("rim_color", rim_col)
+				sm.set_shader_parameter("wind_strength", wind)
+				mi.set_surface_override_material(s, sm)
+	for child in node.get_children():
+		_apply_stylized_prop(child, rim_col, wind)
+
+
+func _apply_cloud_shader(node: Node, lv: Dictionary, night: bool) -> void:
+	if node is MeshInstance3D:
+		var sm := ShaderMaterial.new()
+		sm.shader = SHADER_CLOUD
+		sm.set_shader_parameter("sun_tint", lv.sun_col)
+		sm.set_shader_parameter("night_amount", 1.0 if night or lv.id == "cidade" else 0.0)
+		(node as MeshInstance3D).material_override = sm
+	for child in node.get_children():
+		_apply_cloud_shader(child, lv, night)
+
+
+func _prop_sways(scene: PackedScene) -> bool:
+	return scene in [
+		SCENE_ARVORE, SCENE_ARBUSTO, SCENE_ARVORE_OUTONO, SCENE_ARBUSTO_OUTONO,
+		SCENE_PALMEIRA, SCENE_ARVORE_AMAZONIA, SCENE_SAMAMBAIA, SCENE_IPE,
+		SCENE_ARVORE_CERRADO, SCENE_CAPIM, SCENE_IPE_ROXO, SCENE_BURITI,
+	]
+
+
+func _spawn_sky_life(lv: Dictionary) -> void:
+	var flock_n := 2 if lv.id != "cidade" else 1
+	for f in range(flock_n):
+		var scene: PackedScene = SCENE_ARARA_CEU if f == 0 else SCENE_PERIQUITO_CEU
+		if lv.id in ["praia", "beiramar", "lencois"]:
+			scene = SCENE_GAIVOTA
+		var count := 5
+		var base := Vector3(rng.randf_range(-8.0, 8.0), rng.randf_range(8.4, 11.2), rng.randf_range(-62.0, -34.0))
+		var vx := rng.randf_range(2.2, 3.6) * (-1.0 if rng.randf() < 0.5 else 1.0)
+		for i in range(count):
+			var bird: Node3D = scene.instantiate()
+			bird.position = base + Vector3(float(i) * 1.15 * signf(vx), sin(float(i)) * 0.35, float(i) * -0.8)
+			bird.scale = Vector3.ONE * rng.randf_range(1.15, 1.65)
+			bird.rotation.y = PI * 0.5 if vx > 0.0 else -PI * 0.5
+			world_holder.add_child(bird)
+			var ap := _find_animation_player(bird)
+			if ap and ap.has_animation("Fly"):
+				ap.play("Fly")
+			sky_flocks.append({
+				"node": bird,
+				"base_y": bird.position.y,
+				"phase": float(i) * 0.7 + float(f),
+				"vx": vx,
+			})
+
+	if lv.id in ["chapada", "cataratas"]:
+		for i in range(7):
+			var puff := MeshInstance3D.new()
+			var sph := SphereMesh.new()
+			sph.radius = 0.7
+			sph.height = 1.2
+			puff.mesh = sph
+			var sm := ShaderMaterial.new()
+			sm.shader = SHADER_MIST
+			puff.material_override = sm
+			var side := -1.0 if i % 2 == 0 else 1.0
+			puff.position = Vector3(side * rng.randf_range(6.5, 9.5), rng.randf_range(0.4, 1.6), rng.randf_range(-60.0, -8.0))
+			world_holder.add_child(puff)
+			mist_puffs.append({"node": puff, "phase": rng.randf_range(0.0, TAU), "base_y": puff.position.y})
+
+	if lv.id in ["jalapao", "lencois", "chapada"]:
+		for i in range(10):
+			var mote := MeshInstance3D.new()
+			var box := BoxMesh.new()
+			box.size = Vector3(0.06, 0.06, 0.06)
+			mote.mesh = box
+			var mat := StandardMaterial3D.new()
+			mat.albedo_color = Color(0.92, 0.74, 0.42, 0.55)
+			mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			mote.material_override = mat
+			mote.position = Vector3(rng.randf_range(-8.0, 8.0), rng.randf_range(0.4, 3.2), rng.randf_range(-40.0, 2.0))
+			world_holder.add_child(mote)
+			dust_motes.append({"node": mote, "phase": rng.randf_range(0.0, TAU)})
+
+	if lv.id in ["cidade", "cerrado"]:
+		for i in range(14):
+			var fly := MeshInstance3D.new()
+			var sph := SphereMesh.new()
+			sph.radius = 0.08
+			sph.height = 0.16
+			fly.mesh = sph
+			var mat := StandardMaterial3D.new()
+			mat.albedo_color = Color(0.85, 1.0, 0.35)
+			mat.emission_enabled = true
+			mat.emission = Color(0.75, 1.0, 0.28)
+			mat.emission_energy_multiplier = 2.4
+			mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			fly.material_override = mat
+			fly.position = Vector3(rng.randf_range(-7.0, 7.0), rng.randf_range(0.5, 2.8), rng.randf_range(-36.0, 2.0))
+			fly.visible = lv.id == "cidade"
+			world_holder.add_child(fly)
+			fireflies.append({"node": fly, "phase": rng.randf_range(0.0, TAU)})
+
+
+func _spawn_river_water(lv: Dictionary) -> void:
+	if lv.id != "carnaval" and lv.id != "pantanal":
+		return
+	for side in [-1.0, 1.0]:
+		var pm := PlaneMesh.new()
+		pm.size = Vector2(7.5, 130.0)
+		pm.subdivide_width = 8
+		pm.subdivide_depth = 24
+		var water := MeshInstance3D.new()
+		water.mesh = pm
+		var sm := ShaderMaterial.new()
+		sm.shader = SHADER_RIVER
+		sm.set_shader_parameter("sky_color", lv.sky_hor)
+		if lv.id == "pantanal":
+			sm.set_shader_parameter("shallow_color", Color(0.16, 0.52, 0.42, 0.84))
+			sm.set_shader_parameter("deep_color", Color(0.05, 0.22, 0.22, 0.92))
+		water.material_override = sm
+		water.position = Vector3(side * 8.4, -0.22, -48.0)
+		world_holder.add_child(water)
+
+
+func _set_night_atmosphere(night: bool) -> void:
+	for fly in fireflies:
+		(fly.node as Node3D).visible = night or LEVELS[current_level_idx].id == "cidade"
+	for cl in clouds:
+		_apply_cloud_shader(cl, LEVELS[current_level_idx], night)
+
+
+func _update_sky_life(scroll_ref: float, dt: float, t_sec: float) -> void:
+	for bird in sky_flocks:
+		var n: Node3D = bird.node
+		n.position.x += float(bird.vx) * dt
+		n.position.y = float(bird.base_y) + sin(t_sec * 2.1 + float(bird.phase)) * 0.28
+		n.position.z += scroll_ref * 0.18 * dt
+		if n.position.x > 26.0:
+			n.position.x = -26.0
+		elif n.position.x < -26.0:
+			n.position.x = 26.0
+		if n.position.z > 10.0:
+			n.position.z = rng.randf_range(-78.0, -50.0)
+
+	for puff in mist_puffs:
+		var m: Node3D = puff.node
+		m.position.y = float(puff.base_y) + fmod(t_sec * 0.55 + float(puff.phase), 2.4)
+		m.position.z += scroll_ref * 0.22 * dt
+		var fade := 1.0 - clampf((m.position.y - float(puff.base_y)) / 2.4, 0.0, 1.0)
+		m.scale = Vector3.ONE * (0.7 + (1.0 - fade) * 0.8)
+		if m.position.z > 8.0:
+			m.position.z = rng.randf_range(-64.0, -40.0)
+
+	for mote in dust_motes:
+		var d: Node3D = mote.node
+		d.position.x += sin(t_sec * 1.3 + float(mote.phase)) * 0.4 * dt
+		d.position.y += 0.15 * dt
+		d.position.z += scroll_ref * 0.3 * dt
+		if d.position.y > 3.6 or d.position.z > 6.0:
+			d.position = Vector3(rng.randf_range(-8.0, 8.0), rng.randf_range(0.3, 1.2), rng.randf_range(-42.0, -10.0))
+
+	for fly in fireflies:
+		var f: Node3D = fly.node
+		if not f.visible:
+			continue
+		f.position.x += sin(t_sec * 1.7 + float(fly.phase)) * 0.35 * dt
+		f.position.y += cos(t_sec * 2.2 + float(fly.phase)) * 0.25 * dt
+		f.position.z += scroll_ref * 0.25 * dt
+		if f.position.z > 6.0:
+			f.position.z = rng.randf_range(-40.0, -12.0)
